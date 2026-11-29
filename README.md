@@ -42,10 +42,30 @@ Publishing content therefore produces a new static build. Photo Admin owns the a
 
 ## Repository scope and history
 
-This is the public case study and historical source repository. The current Astro application is maintained in a separate private repository. The November diagrams and screenshots show the current site.
+This repository includes a sanitized copy of the current Astro application source and published assets, refreshed on 29 November 2026. Production is maintained in a separate private repository. The source revision and publication substitutions are recorded in [source-snapshot.json](docs/source-snapshot.json).
 
-The root `index.html` and `middleware/` directory preserve the earlier implementation: a standalone HTML landing page and contact Worker code. They document the site's development history and are not the source for the current Astro frontend. Their original commits remain in Git history.
+`legacy/index.html` and `legacy/middleware/` preserve the earlier landing page and contact Worker implementation. Their original commits remain in Git history. The current frontend is in `src/`, with published assets in `public/`.
 
 The current application uses Astro, TypeScript, Sanity, browser JavaScript and canvas, Cloudflare Workers/Turnstile/KV, AWS SES, GitHub Actions, and nginx. The former Cloudflare Pages frontend deployment has been replaced by the VPS delivery path documented above.
 
 For infrastructure ownership, routing, and operations, see the [Tresor public evidence repository](https://github.com/raduhhr/tresor).
+
+## Run locally
+
+```bash
+npm ci
+npm run dev
+```
+
+For a static build, run `npm run build`, then `npm run preview`. Without Sanity credentials, the content adapter uses bundled album content. Copy `.env.example` to `.env` and supply your own Sanity project to use CMS content.
+
+## Public snapshot configuration
+
+- `src/` contains the current pages, components, scripts, content, and styling.
+- `src/sanity/`, `sanity.config.ts`, and `sanity.cli.ts` contain the Photo Admin schemas and unbound Studio configuration.
+- `docs/diagrams/` contains the diagram source used by the case studies.
+- `examples/deploy-vps.yml` preserves the production deployment structure with an example VPS address and target directory. It is outside `.github/workflows/` so publishing this public source cannot deploy production.
+- Contact scripts use `https://contact.example.com`, and forms use a Cloudflare Turnstile test site key. Configure your own Worker URL and production site key before deploying a copy.
+- `legacy/` retains the earlier implementation with its deployment binding replaced.
+
+Environment files, tokens, production Studio deployment bindings, browser profiles, agent state, generated output, private operations notes, and ZIP archives are excluded. Published portfolio content and licensed asset notices are retained.

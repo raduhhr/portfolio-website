@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Tresor topology</title>
+</head>
+<body>
+<main class="sheet" style="--w:1704px;--h:1240px">
+  <header class="head">
+    <p class="kicker">tresor // topology · november 2026</p>
+    <h1>A firewall, three hosts, one edge, about 30 services</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:160px">public</p>
+  <p class="col-label" style="left:248px;width:200px">cloudflare</p>
+  <p class="col-label" style="left:480px;width:280px">hetzner</p>
+
+  <!-- row A: signed-in users through Cloudflare Tunnels -->
+  <div class="node sm abs" id="members" style="left:56px;top:270px;width:160px;height:110px"><b>Signed-in</b><span>jobs, AI chat, Git</span></div>
+  <div class="node abs" id="tunnels" style="left:248px;top:270px;width:200px;height:110px"><b>Access + Tunnel</b><span>no open ports at home</span></div>
+
+  <!-- row B: visitors through the proxy to the edge -->
+  <div class="node sm abs" id="visitors" style="left:56px;top:430px;width:160px;height:124px"><b>Visitors</b><span>sites, media, photos</span></div>
+  <div class="node abs" id="cf" style="left:248px;top:430px;width:200px;height:124px"><b>Proxy</b><ul><li>DNS, TLS, cache</li><li>Turnstile on forms</li></ul></div>
+
+  <!-- row C: players straight to the edge -->
+  <div class="node sm abs" id="players" style="left:56px;top:640px;width:160px;height:110px"><b>Players</b><span>Minecraft Java + Bedrock</span></div>
+
+  <div class="host" id="vps" style="left:480px;top:430px;width:280px;height:320px">
+    <p class="host-head"><b>Edge VPS</b><span>2 vCPU · 4 GiB</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>nginx: raduhhr.xyz, updates</li>
+      <li><i class="dot blue"></i>vot-parlament.ro + ce face primăria? frontends</li>
+      <li><i class="dot blue"></i>cloud, music, media, photos → worker</li>
+      <li><i class="dot blue"></i>Velocity + Geyser, fail2ban</li>
+      <li><i class="dot blue"></i>WireGuard to the worker: backends, APIs, Minecraft, logs</li>
+    </ul>
+  </div>
+
+  <!-- row D -->
+  <div class="node abs" id="r2" style="left:248px;top:1050px;width:200px;height:110px"><b>R2</b><span>Terraform state, checkpoints</span></div>
+
+  <!-- the gateway every path crosses -->
+  <div class="gate abs" id="gate" style="left:796px;top:180px;width:132px;height:1020px"><span class="in">fiber ont ↓</span><b>OPNsense</b><span>firewall, NAT</span><span>DHCP, DNS</span></div>
+
+  <section class="zone home" style="left:952px;top:218px;width:696px;height:958px">
+    <p class="zone-label" style="padding-left:156px">home lan · 2.5 GbE to the worker</p>
+  </section>
+
+  <!-- the switch every home host plugs into -->
+  <div class="gate abs" id="switch" style="left:972px;top:262px;width:112px;height:894px"><b>Switch</b><span>managed</span><span>2.5 GbE</span></div>
+
+  <div class="node abs" id="ap" style="left:1108px;top:262px;width:260px;height:76px"><b>Wi-Fi 7 AP</b><span>~2 Gb/s to clients</span></div>
+
+  <div class="host" id="worker" style="left:1108px;top:362px;width:520px;height:400px">
+    <p class="host-head"><b>Worker</b><span>32 GiB · 480 GB SSD + 8 TB</span></p>
+    <div class="grid">
+      <div class="cell"><i class="dot blue"></i><b>Data</b><span>Tresor Index, 90 sources, jobs portal</span></div>
+      <div class="cell"><i class="dot blue"></i><b>Civic</b><span>vot-parlament + ce face primăria? APIs</span></div>
+      <div class="cell"><i class="dot blue"></i><b>Media</b><span>Jellyfin, Navidrome, PiGallery2, files</span></div>
+      <div class="cell"><i class="dot blue"></i><b>AI</b><span>Open WebUI, llama.cpp, Qwen up to 35B</span></div>
+      <div class="cell"><i class="dot blue"></i><b>Games</b><span>Minecraft Paper</span></div>
+      <div class="cell"><i class="dot blue"></i><b>Radio</b><span>one SDR: planes + satellites</span></div>
+      <div class="cell"><i class="dot coral"></i><b>CI</b><span>Forgejo runner, isolated DinD</span></div>
+      <div class="cell"><i class="dot blue"></i><b>Ingress</b><span>Traefik, Tunnel, Uptime Kuma</span></div>
+      <div class="cell"><i class="dot yellow"></i><b>Timers</b><span>notifiers, YouTube, Kiwix</span></div>
+    </div>
+  </div>
+
+  <div class="host" id="admin" style="left:1108px;top:786px;width:520px;height:250px">
+    <p class="host-head"><b>Admin</b><span>16 GiB · control plane</span></p>
+    <ul class="list">
+      <li><i class="dot coral"></i>Ansible + operator TUI, Terraform</li>
+      <li><i class="dot coral"></i>Forgejo, canonical Git</li>
+      <li><i class="dot yellow"></i>Prometheus + 11 Grafana dashboards</li>
+      <li><i class="dot yellow"></i>Loki + Alloy, logs from most of the estate</li>
+      <li><i class="dot yellow"></i>CVE watch, containers to firmware</li>
+      <li><i class="dot lan"></i>Omada controller, no devices adopted yet</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="backup" style="left:1108px;top:1060px;width:520px;height:96px"><b>Backup · 8 TB</b><span>off until needed: wakes on LAN, pulls state, powers off</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw blue"></i>public traffic</span>
+    <span><i class="sw tube"></i>encrypted tunnel · cloudflare, wireguard</span>
+    <span><i class="sw coral"></i>control</span>
+    <span><i class="sw navy"></i>cold backup</span>
+    <span><i class="sw lan"></i>home lan</span>
+    <span class="right">every path in or out crosses the firewall · source: tresor repo</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "blue", pts: ["@members:r", "@tunnels:l"] },
+  { c: "blue", tube: true, pts: ["@tunnels:t", ["y", 200], ["x", "@worker:t+218"], "@worker:t+218"], label: ["cloudflare tunnel · jobs, ai, planes, status", 1238, 190] },
+  { c: "blue", tube: true, pts: ["@tunnels:t", ["y", 200], ["x", 1640], ["y", "@admin:r+-60"], "@admin:r+-60"], label: ["git", 1620, 779], anchor: "end" },
+  { c: "blue", pts: ["@visitors:r", "@cf:l"] },
+  { c: "blue", pts: ["@cf:r", "@vps:l+-98"] },
+  { c: "blue", pts: ["@players:r", "@vps:l+105"], label: ["direct, not proxied", 348, 685] },
+  { c: "blue", tube: true, pts: ["@vps:r+-28", "@worker:l"] },
+  { c: "lan", pts: ["@gate:r+-390", ["x", "@switch:l"]] },
+  { c: "lan", pts: [["at", "@switch:r", "@ap:l"], "@ap:l"] },
+  { c: "lan", pts: [["at", "@switch:r", "@worker:l+-150"], "@worker:l+-150"] },
+  { c: "lan", pts: [["at", "@switch:r", "@admin:l+-70"], "@admin:l+-70"] },
+  { c: "lan", pts: [["at", "@switch:r", "@backup:l"], "@backup:l"] },
+  { c: "coral", pts: ["@admin:t+-120", "@worker:b+-120"], label: ["ansible"], vlabel: true },
+  { c: "navy", pts: ["@admin:b+-120", "@backup:t+-120"], label: ["wake + pull"], vlabel: true },
+  { c: "coral", pts: ["@admin:l+20", ["x", "@vps:b"], "@vps:b"], label: ["ansible over ssh", 640, 918] },
+  { c: "coral", pts: ["@admin:l+60", ["x", "@r2:t"], "@r2:t"], label: ["terraform · cloudflare, r2, hetzner", 560, 958] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

@@ -1,0 +1,620 @@
+---
+import "../styles/global.css";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { inferImageMimeType, siteMetadata, themeColorByTheme } from "../data/seo";
+import { htmlSignature } from "../lib/htmlSignature";
+
+interface HeaderNavItem {
+  href: string;
+  label: string;
+  active?: boolean;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  theme?: "root" | "devops" | "photo" | "webdev";
+  current?: "root" | "devops" | "photo" | "webdev";
+  chrome?: boolean;
+  headerBrandHref?: string;
+  headerBrandCopy?: string;
+  headerNavItems?: HeaderNavItem[];
+  headerBrandMark?: "monogram" | "photo-aperture";
+  socialImage?: string;
+  socialImageAlt?: string;
+  socialImageWidth?: number;
+  socialImageHeight?: number;
+  noIndex?: boolean;
+  structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  theme = "root",
+  current = "root",
+  chrome = true,
+  headerBrandHref = "/",
+  headerBrandCopy = "radu.circei",
+  headerNavItems,
+  headerBrandMark = "monogram",
+  socialImage,
+  socialImageAlt,
+  socialImageWidth,
+  socialImageHeight,
+  noIndex = false,
+  structuredData
+} = Astro.props as Props;
+
+const baseUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+const resolvedSocialImagePath = socialImage ?? siteMetadata.defaultSocialImage;
+const resolvedSocialImage = resolvedSocialImagePath
+  ? new URL(resolvedSocialImagePath, baseUrl).toString()
+  : undefined;
+const resolvedSocialImageAlt = socialImageAlt ?? siteMetadata.defaultSocialImageAlt;
+const resolvedSocialImageType = resolvedSocialImagePath
+  ? inferImageMimeType(resolvedSocialImagePath)
+  : undefined;
+const defaultStructuredData = {
+  "@type": "WebPage",
+  name: title,
+  description,
+  url: canonicalUrl,
+  isPartOf: {
+    "@type": "WebSite",
+    "@id": `${siteMetadata.siteUrl}/#website`,
+    name: siteMetadata.name,
+    url: siteMetadata.siteUrl
+  },
+  about: {
+    "@type": "Person",
+    "@id": `${siteMetadata.siteUrl}/#person`,
+    name: siteMetadata.author,
+    url: siteMetadata.siteUrl
+  },
+  ...(resolvedSocialImage ? { primaryImageOfPage: resolvedSocialImage } : {})
+};
+const structuredDataEntries = structuredData
+  ? (Array.isArray(structuredData) ? structuredData : [structuredData])
+  : [defaultStructuredData];
+const resolvedStructuredData =
+  structuredDataEntries.length === 1
+    ? {
+        "@context": "https://schema.org",
+        ...structuredDataEntries[0]
+      }
+    : {
+        "@context": "https://schema.org",
+        "@graph": structuredDataEntries.map((entry) => {
+          const { ["@context"]: _ignoredContext, ...rest } = entry;
+          return rest;
+        })
+      };
+const themeColors = themeColorByTheme[theme];
+const resolvedThemeColors =
+  theme === "photo" || theme === "root" ? { light: themeColors.dark, dark: themeColors.dark } : themeColors;
+---
+
+<!doctype html>
+<html lang="en" data-section-theme={theme}>
+  <Fragment set:html={htmlSignature} />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="author" content={siteMetadata.author} />
+    <meta name="application-name" content={siteMetadata.name} />
+    <meta name="apple-mobile-web-app-title" content={siteMetadata.name} />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow"} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={resolvedThemeColors.light} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={resolvedThemeColors.dark} />
+    <title>{title}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="manifest" href="/rc.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/rc-icon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/rc-icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/rc-icon-192.png" />
+    <link rel="apple-touch-icon" href="/rc-icon-180.png" />
+    {siteMetadata.sameAs.map((profileUrl) => <link rel="me" href={profileUrl} />)}
+    {resolvedSocialImage ? <link rel="image_src" href={resolvedSocialImage} /> : null}
+    {resolvedSocialImage ? <meta name="thumbnail" content={resolvedSocialImage} /> : null}
+    {resolvedSocialImage ? <meta itemprop="image" content={resolvedSocialImage} /> : null}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteMetadata.name} />
+    <meta property="og:locale" content={siteMetadata.locale} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {
+      resolvedSocialImage ? (
+        <>
+          <meta property="og:image" content={resolvedSocialImage} />
+          <meta property="og:image:url" content={resolvedSocialImage} />
+          <meta property="og:image:secure_url" content={resolvedSocialImage} />
+          <meta property="og:image:alt" content={resolvedSocialImageAlt} />
+          {resolvedSocialImageType ? <meta property="og:image:type" content={resolvedSocialImageType} /> : null}
+          {socialImageWidth ? <meta property="og:image:width" content={String(socialImageWidth)} /> : null}
+          {socialImageHeight ? <meta property="og:image:height" content={String(socialImageHeight)} /> : null}
+        </>
+      ) : null
+    }
+    <meta name="twitter:card" content={resolvedSocialImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {
+      resolvedSocialImage ? (
+        <>
+          <meta name="twitter:image" content={resolvedSocialImage} />
+          <meta name="twitter:image:src" content={resolvedSocialImage} />
+          <meta name="twitter:image:alt" content={resolvedSocialImageAlt} />
+        </>
+      ) : null
+    }
+    <script type="application/ld+json" set:html={JSON.stringify(resolvedStructuredData)} />
+    <script is:inline>
+      (() => {
+        const html = document.documentElement;
+        const sectionTheme = html.dataset.sectionTheme;
+
+        if (sectionTheme === "photo" || sectionTheme === "root") {
+          html.setAttribute("data-theme", "dark");
+          html.setAttribute("data-theme-mode", "dark");
+          return;
+        }
+
+        const storageKey = "portfolio-theme-mode";
+        let mode = "system";
+
+        try {
+          const stored = window.localStorage.getItem(storageKey);
+
+          if (stored === "system" || stored === "light" || stored === "dark") {
+            mode = stored;
+          }
+        } catch {}
+
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const resolved = mode === "system" ? (prefersDark ? "dark" : "light") : mode;
+
+        html.setAttribute("data-theme", resolved);
+        html.setAttribute("data-theme-mode", mode);
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;700;800&family=Space+Grotesk:wght@400;500;700&display=swap"
+        rel="stylesheet"
+      />
+  </head>
+
+  <body class={`theme-${theme}${chrome ? "" : " is-minimal"}`}>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    {
+      chrome ? (
+        <div class="site-shell">
+          <SiteHeader
+            current={current}
+            brandHref={headerBrandHref}
+            brandCopy={headerBrandCopy}
+            navItems={headerNavItems}
+            brandMark={headerBrandMark}
+          />
+          <main id="main-content" tabindex="-1">
+            <slot />
+          </main>
+          {
+            theme === "photo" ? (
+              <audio data-photo-music src="/photo/olson.mp3" preload="auto" autoplay playsinline loop />
+            ) : null
+          }
+          <SiteFooter theme={theme} />
+        </div>
+      ) : (
+        <main id="main-content" tabindex="-1">
+          <slot />
+        </main>
+      )
+    }
+    <script is:inline>
+      (() => {
+        const html = document.documentElement;
+        const sectionTheme = html.dataset.sectionTheme;
+
+        if (sectionTheme === "photo" || sectionTheme === "root") {
+          html.setAttribute("data-theme", "dark");
+          html.setAttribute("data-theme-mode", "dark");
+          return;
+        }
+
+        const storageKey = "portfolio-theme-mode";
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        const buttons = Array.from(document.querySelectorAll("[data-theme-toggle]"));
+        let mode = html.getAttribute("data-theme-mode") || "system";
+
+        function resolveTheme() {
+          if (mode === "light") return "light";
+          if (mode === "dark") return "dark";
+          return media.matches ? "dark" : "light";
+        }
+
+        function withTransition(update) {
+          const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          if (!reducedMotion) {
+            html.classList.add("theme-transitioning");
+          }
+
+          update();
+
+          if (!reducedMotion) {
+            window.setTimeout(() => {
+              html.classList.remove("theme-transitioning");
+            }, 500);
+          }
+        }
+
+        function updateButtons() {
+          const isDark = resolveTheme() === "dark";
+
+          buttons.forEach((button) => {
+            const icon = button.querySelector("[data-theme-icon]");
+            const label = button.querySelector("[data-theme-label]");
+
+            if (icon) {
+              icon.textContent = isDark ? "\u263e" : "\u2600";
+            }
+
+            if (label) {
+              label.textContent = mode;
+            }
+
+            button.dataset.themeMode = mode;
+
+            button.setAttribute(
+              "aria-label",
+              mode === "system" ? "Theme: system preference" : `Theme: ${mode}`
+            );
+          });
+        }
+
+        function applyMode(nextMode) {
+          mode = nextMode;
+          html.setAttribute("data-theme-mode", mode);
+
+          try {
+            window.localStorage.setItem(storageKey, mode);
+          } catch {}
+
+          withTransition(() => {
+            html.setAttribute("data-theme", resolveTheme());
+            updateButtons();
+          });
+        }
+
+        function cycleMode() {
+          if (mode === "system") return "light";
+          if (mode === "light") return "dark";
+          return "system";
+        }
+
+        buttons.forEach((button) => {
+          button.addEventListener("click", () => {
+            applyMode(cycleMode());
+          });
+        });
+
+        const onMediaChange = () => {
+          if (mode !== "system") return;
+
+          withTransition(() => {
+            html.setAttribute("data-theme", resolveTheme());
+            updateButtons();
+          });
+        };
+
+        if (typeof media.addEventListener === "function") {
+          media.addEventListener("change", onMediaChange);
+        } else if (typeof media.addListener === "function") {
+          media.addListener(onMediaChange);
+        }
+
+        html.setAttribute("data-theme", resolveTheme());
+        updateButtons();
+      })();
+    </script>
+    {
+      theme === "photo" ? (
+        <script is:inline>
+          (() => {
+            const audio = document.querySelector("[data-photo-music]");
+            const button = document.querySelector("[data-photo-music-toggle]");
+            const label = button?.querySelector("[data-photo-music-label]");
+            const storageKey = "photo-music-enabled-v4";
+            const timeStorageKey = "photo-music-current-time";
+
+            if (!audio || !button || !label) {
+              return;
+            }
+
+            let musicWanted = true;
+
+            try {
+              musicWanted = window.localStorage.getItem(storageKey) !== "false";
+            } catch {}
+
+            audio.volume = 0.42;
+            audio.autoplay = true;
+            let lastSavedAt = 0;
+            let pausedForMobileBackground = false;
+            let unlockController;
+            let pendingPlay;
+            let autoplayBlocked = false;
+            let playRequestId = 0;
+            const mobileAudioContext = window.matchMedia("(max-width: 760px), (pointer: coarse)");
+
+            function getStoredTime() {
+              try {
+                const value = Number(window.sessionStorage.getItem(timeStorageKey) ?? "0");
+                return Number.isFinite(value) && value > 0 ? value : 0;
+              } catch {
+                return 0;
+              }
+            }
+
+            function restoreMusicTime() {
+              const storedTime = getStoredTime();
+
+              if (!storedTime) {
+                return;
+              }
+
+              const applyTime = () => {
+                if (Number.isFinite(audio.duration) && audio.duration > 0 && storedTime >= audio.duration - 0.5) {
+                  audio.currentTime = 0;
+                  return;
+                }
+
+                audio.currentTime = storedTime;
+              };
+
+              if (audio.readyState >= 1) {
+                applyTime();
+              } else {
+                audio.addEventListener("loadedmetadata", applyTime, { once: true });
+              }
+            }
+
+            function saveMusicTime() {
+              const now = Date.now();
+
+              if (!audio.paused && now - lastSavedAt < 750) {
+                return;
+              }
+
+              lastSavedAt = now;
+
+              try {
+                window.sessionStorage.setItem(timeStorageKey, String(audio.currentTime || 0));
+              } catch {}
+            }
+
+            function shouldPauseInMobileBackground() {
+              return mobileAudioContext.matches;
+            }
+
+            function pauseForMobileBackground() {
+              if (!shouldPauseInMobileBackground() || !musicWanted || audio.paused) {
+                return;
+              }
+
+              pausedForMobileBackground = true;
+              saveMusicTime();
+              audio.pause();
+              updateButton();
+            }
+
+            restoreMusicTime();
+
+            function isMusicPlaying() {
+              return !audio.paused && !audio.ended;
+            }
+
+            function persistMusicWanted() {
+              try {
+                window.localStorage.setItem(storageKey, musicWanted ? "true" : "false");
+              } catch {}
+            }
+
+            function updateButton() {
+              const isPlaying = musicWanted && isMusicPlaying();
+              const state = isPlaying
+                ? "playing"
+                : musicWanted && autoplayBlocked
+                  ? "blocked"
+                  : musicWanted
+                    ? "waiting"
+                    : "paused";
+
+              label.textContent = isPlaying ? "pause music" : "play music";
+              button.setAttribute("aria-pressed", String(isPlaying));
+              button.setAttribute("aria-label", isPlaying ? "Pause music" : "Play music");
+              button.dataset.musicState = state;
+              button.title =
+                state === "blocked"
+                  ? "Browser blocked autoplay. Click to start music."
+                  : state === "waiting"
+                    ? "Music is enabled and will resume when allowed."
+                    : "";
+            }
+
+            function stopMusicUnlock() {
+              unlockController?.abort();
+              unlockController = undefined;
+            }
+
+            async function playMusic() {
+              musicWanted = true;
+              autoplayBlocked = false;
+              pausedForMobileBackground = false;
+              persistMusicWanted();
+              updateButton();
+
+              if (pendingPlay) {
+                return pendingPlay;
+              }
+
+              const requestId = ++playRequestId;
+              pendingPlay = audio
+                .play()
+                .then(() => {
+                  if (requestId !== playRequestId || !musicWanted) {
+                    audio.pause();
+                    updateButton();
+                    return false;
+                  }
+
+                  autoplayBlocked = false;
+                  pausedForMobileBackground = false;
+                  stopMusicUnlock();
+                  updateButton();
+                  return true;
+                })
+                .catch(() => {
+                  if (requestId !== playRequestId || !musicWanted) {
+                    updateButton();
+                    return false;
+                  }
+
+                  autoplayBlocked = true;
+                  updateButton();
+                  armMusicUnlock();
+                  return false;
+                })
+                .finally(() => {
+                  pendingPlay = undefined;
+                });
+
+              return pendingPlay;
+            }
+
+            function pauseMusic() {
+              musicWanted = false;
+              autoplayBlocked = false;
+              pausedForMobileBackground = false;
+              playRequestId += 1;
+              stopMusicUnlock();
+              audio.pause();
+              persistMusicWanted();
+              updateButton();
+            }
+
+            function tryResumeWantedMusic() {
+              if (!musicWanted || isMusicPlaying()) {
+                updateButton();
+                return Promise.resolve(isMusicPlaying());
+              }
+
+              return playMusic();
+            }
+
+            function armMusicUnlock() {
+              if (unlockController || !musicWanted || isMusicPlaying()) {
+                return;
+              }
+
+              unlockController = new AbortController();
+
+              const unlock = (event) => {
+                if (event.target instanceof Element && event.target.closest("[data-photo-music-toggle]")) {
+                  return;
+                }
+
+                if (!musicWanted || !audio.paused) {
+                  stopMusicUnlock();
+                  return;
+                }
+
+                playMusic().then((unlocked) => {
+                  if (unlocked) {
+                    stopMusicUnlock();
+                  }
+                });
+              };
+
+              const unlockOptions = {
+                passive: true,
+                signal: unlockController.signal
+              };
+
+              window.addEventListener("pointerdown", unlock, unlockOptions);
+              window.addEventListener("touchstart", unlock, unlockOptions);
+              window.addEventListener("mousedown", unlock, unlockOptions);
+              window.addEventListener("keydown", unlock, {
+                signal: unlockController.signal
+              });
+            }
+
+            button.addEventListener("click", () => {
+              if (musicWanted && isMusicPlaying()) {
+                pauseMusic();
+              } else {
+                playMusic();
+              }
+            });
+            audio.addEventListener("timeupdate", saveMusicTime);
+            audio.addEventListener("play", () => {
+              autoplayBlocked = false;
+              pausedForMobileBackground = false;
+              stopMusicUnlock();
+              updateButton();
+            });
+            audio.addEventListener("pause", () => {
+              saveMusicTime();
+              updateButton();
+            });
+            window.addEventListener("pagehide", () => {
+              saveMusicTime();
+              pauseForMobileBackground();
+            });
+            window.addEventListener("pageshow", tryResumeWantedMusic);
+            document.addEventListener("visibilitychange", () => {
+              if (document.visibilityState === "hidden") {
+                pauseForMobileBackground();
+                return;
+              }
+
+              if (document.visibilityState === "visible") {
+                const shouldResume = pausedForMobileBackground || musicWanted;
+                pausedForMobileBackground = false;
+
+                if (!shouldResume) {
+                  updateButton();
+                  return;
+                }
+
+                tryResumeWantedMusic();
+              }
+            });
+
+            if (musicWanted) {
+              playMusic().then((started) => {
+                if (started) {
+                  return;
+                }
+
+                armMusicUnlock();
+              });
+            } else {
+              updateButton();
+            }
+          })();
+        </script>
+      ) : null
+    }
+  </body>
+</html>

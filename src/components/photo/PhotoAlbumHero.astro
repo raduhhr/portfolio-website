@@ -1,0 +1,68 @@
+---
+import type { AlbumImage, PhotoAlbum } from "../../lib/photoTypes";
+
+interface Props {
+  album: PhotoAlbum;
+  albumContext: string;
+  frameCount: number;
+  heroFrames: AlbumImage[];
+}
+
+const { album, heroFrames } = Astro.props as Props;
+---
+
+<section class:list={["photo-album-hero", album.slug === "colour" && "photo-album-hero--colour"]} id="top">
+  <div class="container photo-album-hero__top">
+    <a class="photo-album-hero__back photo-album-hero__back--top" href="/photo/#albums">Back to albums</a>
+  </div>
+
+  <div class="container photo-album-hero__grid">
+    <div class="photo-album-hero__copy">
+      <h1 class:list={["photo-home__title", "photo-home__title--album", album.slug === "colour" && "is-accent"]}>{album.data.title}</h1>
+      <p class="photo-home__lede photo-home__lede--album">{album.data.summary}</p>
+    </div>
+
+    <div class="photo-album-hero__visual">
+      {
+        heroFrames[0] ? (
+          <figure class="photo-album-hero__primary">
+            <img
+              src={heroFrames[0].src}
+              alt={heroFrames[0].alt ?? `${album.data.title} cover frame`}
+              width={heroFrames[0].width}
+              height={heroFrames[0].height}
+              loading="eager"
+              decoding="async"
+            />
+          </figure>
+        ) : (
+          <div
+            class="photo-home__frame photo-home__frame--tone photo-album-hero__primary"
+            style={`--album-tone:${album.data.coverTone};`}
+          />
+        )
+      }
+
+      {
+        heroFrames.length > 1 ? (
+          <div class="photo-album-hero__row" aria-hidden="true">
+            {
+              heroFrames.slice(1, 3).map((frame) => (
+                <span class="photo-album-hero__thumb">
+                  <img
+                    src={frame.src}
+                    alt=""
+                    width={frame.width}
+                    height={frame.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+              ))
+            }
+          </div>
+        ) : null
+      }
+    </div>
+  </div>
+</section>

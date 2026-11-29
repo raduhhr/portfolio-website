@@ -1,0 +1,43 @@
+---
+import type { PhotoAlbum } from "../../lib/photoTypes";
+
+interface Props {
+  previousAlbum?: PhotoAlbum;
+  nextAlbum?: PhotoAlbum;
+}
+
+const { previousAlbum, nextAlbum } = Astro.props as Props;
+const hasBothAdjacentAlbums = Boolean(previousAlbum && nextAlbum);
+---
+
+<section class="photo-album-outro">
+  <div class="container photo-album-outro__inner">
+    <a class="photo-album-hero__back photo-album-hero__back--bottom" href="/photo/#albums">Back to albums</a>
+
+    <nav class:list={["photo-sequence-nav", !hasBothAdjacentAlbums && "photo-sequence-nav--single"]} aria-label="Adjacent albums">
+      {
+        previousAlbum && (
+          <a class="photo-sequence-nav__link photo-sequence-nav__link--prev" href={`/photo/albums/${previousAlbum.slug}/`} aria-label={`Previous album: ${previousAlbum.data.title}`}>
+            <span class="photo-sequence-nav__label">Previous album</span>
+            <span class="photo-sequence-nav__name">
+              <span class="photo-sequence-nav__arrow" aria-hidden="true">&larr;</span>
+              <span class="photo-sequence-nav__title">{previousAlbum.data.title}</span>
+            </span>
+          </a>
+        )
+      }
+
+      {
+        nextAlbum && (
+          <a class="photo-sequence-nav__link photo-sequence-nav__link--next" href={`/photo/albums/${nextAlbum.slug}/`} aria-label={`Next album: ${nextAlbum.data.title}`}>
+            <span class="photo-sequence-nav__label">Next album</span>
+            <span class="photo-sequence-nav__name">
+              <span class="photo-sequence-nav__title">{nextAlbum.data.title}</span>
+              <span class="photo-sequence-nav__arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</section>

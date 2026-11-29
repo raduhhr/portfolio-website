@@ -1,0 +1,29 @@
+---
+import { webdevHome, type WebdevLang } from "../../data/webdevCopy";
+interface Props { lang?: WebdevLang; }
+const { lang = "ro" } = Astro.props as Props;
+const hero = webdevHome.hero;
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <h1 id="hero-title" class="section-label">{hero.label[lang]}</h1>
+    <p class="hero-title">{hero.title[lang].split("\n").map((line, i) => <Fragment>{i ? " " : ""}<span data-scramble>{line}</span></Fragment>)}</p>
+    <div class="hero-bottom">
+      <div class="project-window">
+        <div class="window-bar" aria-hidden="true"><span class="window-box">×</span><span></span><span class="window-box window-box--copy"></span></div>
+        <div class="hero-spec">
+          <p>{hero.window[lang]}</p>
+          <dl>{hero.spec[lang].map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
+        </div>
+        <div class="window-actions">
+          <a href="#work">{hero.clients[lang]}<span aria-hidden="true">↓</span></a>
+          <a href="#contact">{hero.quote[lang]}<span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <img class="pixel-symbols" src="/webdev/art/hero-row.svg" width="334" height="46" alt="" />
+        <p class="hero-promise">{hero.promise[lang]}</p>
+      </div>
+    </div>
+  </div>
+</section>

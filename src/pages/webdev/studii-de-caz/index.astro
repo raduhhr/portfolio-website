@@ -1,0 +1,26 @@
+---
+import WebdevFooter from "../../../components/webdev/WebdevFooter.astro";
+import WebdevNav from "../../../components/webdev/WebdevNav.astro";
+import WebdevRail from "../../../components/webdev/WebdevRail.astro";
+import WebdevLayout from "../../../layouts/WebdevLayout.astro";
+import WebdevCaseIndex from "../../../components/webdev/WebdevCaseIndex.astro";
+import { webdevCaseCopy } from "../../../data/webdevCases";
+---
+
+<WebdevLayout
+  title={`${webdevCaseCopy.indexTitle.ro}: site-uri pentru afaceri mici | Radu Circei`}
+  description={webdevCaseCopy.indexBody.ro}
+  alternateRoPath="/webdev/studii-de-caz/"
+  alternateEnPath="/webdev/en/case-studies/"
+>
+  <WebdevNav baseHref="/webdev/" lang="ro" roHref="/webdev/studii-de-caz/" enHref="/webdev/en/case-studies/" />
+  <div class="page-window" id="page-window" tabindex="0" role="region" aria-label="Webdev">
+    <div class="page-content">
+      <main id="top">
+        <WebdevCaseIndex lang="ro" />
+      </main>
+      <WebdevFooter baseHref="/webdev/" lang="ro" />
+    </div>
+    <WebdevRail lang="ro" />
+  </div>
+</WebdevLayout>

@@ -1,0 +1,31 @@
+---
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+
+interface Props {
+  lang?: DevopsLang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const t = devopsCopy.education;
+---
+
+<section id="education" class="reveal">
+  <div class="wrap">
+    <div class="section-header">
+      <h2>{t.title[lang]}</h2>
+    </div>
+    <div class="timeline">
+      {
+        t.items.map((item) => (
+          <div class="t-item">
+            <div class="t-header">
+              <h3 class="t-title">{item.title[lang]}</h3>
+              <span class="t-meta">{item.meta[lang]}</span>
+            </div>
+            <p class="t-desc">{item.desc[lang]}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

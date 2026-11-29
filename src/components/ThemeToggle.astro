@@ -1,0 +1,17 @@
+---
+interface Props {
+  floating?: boolean;
+}
+
+const { floating = false } = Astro.props as Props;
+---
+
+<button
+  type="button"
+  class:list={["theme-toggle", floating && "theme-toggle--floating"]}
+  data-theme-toggle
+  aria-label="Theme: system"
+>
+  <span class="theme-icon" data-theme-icon>&#9728;</span>
+  <span data-theme-label>system</span>
+</button>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Portfolio deploy path</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:840px">
+  <header class="head">
+    <p class="kicker">raduhhr.xyz // drumul de deploy · noiembrie 2026</p>
+    <h1>Un push sau un album publicat, apoi un singur workflow trimite fișierele</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:220px">declanșatori</p>
+  <p class="col-label" style="left:316px;width:520px">github actions</p>
+  <p class="col-label" style="left:876px;width:320px">hetzner edge vps</p>
+  <p class="col-label" style="left:1236px;width:308px">public</p>
+
+  <div class="node abs" id="push" style="left:56px;top:250px;width:220px;height:96px"><b>Push pe main</b><span>cod și texte</span></div>
+  <div class="node abs" id="sanity" style="left:56px;top:370px;width:220px;height:96px"><b>Album publicat</b><span>Sanity webhook → repository_dispatch</span></div>
+  <div class="node abs" id="manual" style="left:56px;top:490px;width:220px;height:80px"><b>Rulare manuală</b><span>workflow_dispatch</span></div>
+
+  <div class="host" id="gha" style="left:316px;top:250px;width:520px;height:320px">
+    <p class="host-head"><b>Deploy workflow</b><span>ubuntu · câte un deploy o dată</span></p>
+    <ul class="list">
+      <li><i class="dot coral"></i>npm ci pe Node 22</li>
+      <li><i class="dot coral"></i>npm run build: Astro + albumele publicate în Sanity</li>
+      <li><i class="dot coral"></i>cheie de deploy din secrete, cheia serverului scanată</li>
+      <li><i class="dot coral"></i>rsync --delete prin SSH, sudo rsync la destinație</li>
+    </ul>
+  </div>
+
+  <div class="host" id="vps" style="left:876px;top:250px;width:320px;height:320px">
+    <p class="host-head"><b>nginx</b><span>tresor edge</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>/var/www/raduhhr.xyz</li>
+      <li><i class="dot blue"></i>pe loc sau release-uri atomice, cu ultimele 5 păstrate</li>
+      <li><i class="dot blue"></i>nume noi de fișiere ocolesc cache-ul de 7 zile</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="cf" style="left:1236px;top:250px;width:308px;height:160px"><b>Cloudflare</b><span>proxy, DNS, TLS la margine</span></div>
+  <div class="node abs" id="visitors" style="left:1236px;top:434px;width:308px;height:136px"><b>Vizitatori</b><span>raduhhr.xyz</span></div>
+
+  <p class="col-label" style="left:316px;width:1228px;top:618px">infrastructură ca cod · repo-ul tresor</p>
+  <div class="node abs" id="ansible" style="left:316px;top:650px;width:520px;height:110px"><b>Ansible</b><span>vhost nginx și TLS certbot pe VPS</span></div>
+  <div class="node abs" id="tf" style="left:1236px;top:650px;width:308px;height:110px"><b>Terraform</b><span>zona Cloudflare și DNS</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw coral"></i>deploy + configurare</span>
+    <span><i class="sw blue"></i>servire</span>
+    <span class="right">sursa: .github/workflows/deploy-vps.yml</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "coral", pts: ["@push:r", "@gha:l+-112"] },
+  { c: "coral", pts: ["@sanity:r", "@gha:l+8"] },
+  { c: "coral", pts: ["@manual:r", "@gha:l+120"] },
+  { c: "coral", pts: ["@gha:r", "@vps:l"] },
+  { c: "blue", pts: ["@vps:r+-80", "@cf:l"] },
+  { c: "blue", pts: ["@cf:b", "@visitors:t"] },
+  { c: "coral", pts: ["@ansible:r", ["x", "@vps:b"], "@vps:b"] },
+  { c: "coral", pts: ["@tf:l", ["x", 1216], ["y", "@cf:l+50"], "@cf:l+50"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

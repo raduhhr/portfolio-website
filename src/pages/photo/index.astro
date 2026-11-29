@@ -1,0 +1,205 @@
+---
+import AlbumCard from "../../components/AlbumCard.astro";
+import PhotoEntrance from "../../components/photo/PhotoEntrance.astro";
+import { sortPhotoAlbums } from "../../lib/photoAlbums";
+import { pickShowcaseImages } from "../../lib/photo";
+import { getPhotoAlbums } from "../../lib/photoContent";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { siteMetadata, socialPreview } from "../../data/seo";
+import "../../styles/photo.css";
+
+const albums = sortPhotoAlbums(await getPhotoAlbums());
+
+const albumsWithImages = await Promise.all(
+  albums.map(async (entry) => {
+    const images = entry.images;
+    const configuredCoverName = entry.data.homepageCoverPhoto;
+    const coverImage = configuredCoverName
+      ? images.find((image) => image.name === configuredCoverName) ?? images[0]
+      : images[0];
+
+    return {
+      entry,
+      images,
+      previewImages: pickShowcaseImages(images, 4),
+      coverImage,
+      imageCount: images.length || entry.data.frameCount
+    };
+  })
+);
+
+const featuredAlbum =
+  albumsWithImages.find(({ entry, previewImages }) => entry.slug === "colour" && previewImages.length > 0) ??
+  albumsWithImages.find(({ previewImages }) => previewImages.length > 0) ??
+  albumsWithImages[0];
+
+const findHomepageFrame = (fallbackSlug: string, frame: { albumSlug?: string; name: string }) => {
+  const albumSlug = frame.albumSlug ?? fallbackSlug;
+  const sourceAlbum = albumsWithImages.find(({ entry }) => entry.slug === albumSlug);
+  const image = sourceAlbum?.images.find((albumImage) => albumImage.name === frame.name);
+
+  return image ? { ...image, albumSlug } : undefined;
+};
+
+const featuredFrames = featuredAlbum
+  ? (
+      featuredAlbum.entry.data.homepageHeroFrames
+        ?.map((frame) => findHomepageFrame(featuredAlbum.entry.slug, frame))
+        .filter(Boolean) as Array<(typeof featuredAlbum.images)[number] & { albumSlug: string }> | undefined
+    ) ?? featuredAlbum.previewImages
+  : [];
+const albumLabel = albumsWithImages.length === 1 ? "album" : "albums";
+const totalFrames = albumsWithImages.reduce((sum, { imageCount }) => sum + imageCount, 0);
+const albumYearLabel = [...new Set(albumsWithImages.map(({ entry }) => entry.data.year))].join(" / ");
+const featuredLocation =
+  featuredAlbum && featuredAlbum.entry.data.location.trim().toLowerCase() !== "various"
+    ? featuredAlbum.entry.data.location
+    : null;
+const socialImage = socialPreview.photoImage;
+const socialImageAlt =
+  "Radu Circei photo branch preview with a featured frame and dark editorial styling.";
+const baseUrl = Astro.site ?? new URL(siteMetadata.siteUrl);
+const photoIndexUrl = new URL("/photo/", baseUrl).toString();
+const resolvedSocialImage = socialImage ? new URL(socialImage, baseUrl).toString() : undefined;
+const description =
+  "Photography albums by Radu Circei, organized into monochrome and colour sequences with selected frames, recurring light, and slower editorial pacing.";
+const structuredData = [
+  {
+    "@type": "CollectionPage",
+    name: "Radu Circei | Photography Albums",
+    url: photoIndexUrl,
+    description,
+    ...(resolvedSocialImage ? { image: resolvedSocialImage } : {}),
+    isPartOf: {
+      "@id": `${siteMetadata.siteUrl}/#website`
+    },
+    about: {
+      "@id": `${siteMetadata.siteUrl}/#person`
+    }
+  },
+  {
+    "@type": "ItemList",
+    name: "Photo albums",
+    itemListElement: albumsWithImages.map(({ entry, coverImage }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: entry.data.title,
+      url: new URL(`/photo/albums/${entry.slug}/`, baseUrl).toString(),
+      ...(coverImage ? { image: new URL(coverImage.src, baseUrl).toString() } : {})
+    }))
+  }
+];
+---
+
+<BaseLayout
+  title="Radu Circei | Photography Albums and Selected Frames"
+  description={description}
+  socialImage={socialImage}
+  socialImageAlt={socialImageAlt}
+  socialImageWidth={socialPreview.width}
+  socialImageHeight={socialPreview.height}
+  structuredData={structuredData}
+  theme="photo"
+  current="photo"
+  headerBrandHref="/photo/"
+  headerBrandCopy="radu / photo"
+  headerBrandMark="photo-aperture"
+  headerNavItems={[
+    { href: "/photo/#top", label: "home", active: true },
+    { href: "/photo/#albums", label: albumLabel }
+  ]}
+>
+  <section class="photo-hero" id="top">
+    <div class="container photo-hero__grid">
+      <div class="photo-hero__copy">
+        <div class="photo-hero__copy-top">
+        <p class="photo-hero__eyebrow">Photo archive</p>
+        <h1 class="photo-home__title">
+          <span class="photo-home__title-line">Curated</span>
+          <span class="photo-home__title-line"><em>late-night.</em></span>
+        </h1>
+        <p class="photo-home__process">
+          Analog &amp; digital. I shoot, dev, scan, edit.
+        </p>
+        </div>
+
+        {
+          featuredAlbum ? (
+            <p class="photo-hero__meta">
+              <span class="live" aria-hidden="true"></span>
+              Since 2018
+            </p>
+          ) : null
+        }
+      </div>
+
+      <div class="photo-hero__visual">
+        {
+          featuredFrames[0] ? (
+            <figure class="photo-hero__primary">
+              <img
+                src={featuredFrames[0].src}
+                alt={featuredFrames[0].alt ?? `${featuredAlbum?.entry.data.title ?? "Featured album"} preview frame from the ${featuredAlbum?.entry.data.year ?? ""} sequence`.trim()}
+                width={featuredFrames[0].width}
+                height={featuredFrames[0].height}
+                style={featuredFrames[0].crop ? `--photo-crop:${featuredFrames[0].crop};` : undefined}
+                loading="eager"
+                decoding="async"
+              />
+            </figure>
+          ) : (
+            <div
+              class="photo-hero__primary"
+              style={`--album-tone:${featuredAlbum?.entry.data.coverTone ?? "#6d5748"};`}
+            />
+          )
+        }
+
+          {
+            featuredFrames.slice(1, 3).map((frame, index) => (
+              <span class="photo-hero__thumb">
+                <img
+                  src={frame.src}
+                  alt={frame.alt ?? `${featuredAlbum?.entry.data.title ?? "Featured album"} preview frame ${index + 2} from the ${featuredAlbum?.entry.data.year ?? ""} sequence`.trim()}
+                  width={frame.width}
+                  height={frame.height}
+                  style={frame.crop ? `--photo-crop:${frame.crop};` : undefined}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+            ))
+          }
+
+          {
+            featuredFrames.length === 0 ? (
+              <div
+                class="photo-hero__thumb"
+                style={`--album-tone:${featuredAlbum?.entry.data.coverTone ?? "#6d5748"};`}
+              />
+            ) : null
+          }
+      </div>
+    </div>
+  </section>
+
+  <section class="photo-albums" id="albums">
+      <div class="container">
+        <div class="photo-albums__head">
+          <div>
+            <h2 class="photo-albums__title">Albums</h2>
+          </div>
+          <p class="label">{totalFrames} frames / {albumsWithImages.length} {albumLabel} / {albumYearLabel}</p>
+        </div>
+
+      <div class:list={["photo-album-list", albumsWithImages.length === 1 && "photo-home__album-grid--single"]}>
+        {
+          albumsWithImages.map(({ entry, coverImage, imageCount }, index) => (
+            <AlbumCard entry={entry} coverImage={coverImage} imageCount={imageCount} index={index} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+  <PhotoEntrance />
+</BaseLayout>

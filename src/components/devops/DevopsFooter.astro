@@ -1,0 +1,48 @@
+---
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+
+interface Props {
+  lang?: DevopsLang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const t = devopsCopy.footer;
+---
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a
+        href="/devops/Radu_Circei-2911.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        download
+        aria-label={t.cvLabel[lang]}
+      >
+        cv.pdf
+      </a>
+      <span style="color: var(--border);">|</span>
+      <a
+        href="https://github.com/raduhhr"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t.github[lang]}
+      >
+        github
+      </a>
+      <span style="color: var(--border);">|</span>
+      <a
+        href="https://www.linkedin.com/in/radu-circei/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t.linkedin[lang]}
+      >
+        linkedin
+      </a>
+      <span style="color: var(--border);">|</span>
+      <a href="#contact">contact</a>
+    </div>
+    <small>&copy; <span id="year"></span> radu.circei</small>
+  </div>
+  <canvas class="footer-tetris" data-pixel-tetris aria-hidden="true"></canvas>
+</footer>

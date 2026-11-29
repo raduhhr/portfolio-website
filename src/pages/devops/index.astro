@@ -1,0 +1,41 @@
+---
+import DevopsContactSection from "../../components/devops/DevopsContactSection.astro";
+import DevopsEducationSection from "../../components/devops/DevopsEducationSection.astro";
+import DevopsExperienceSection from "../../components/devops/DevopsExperienceSection.astro";
+import DevopsFooter from "../../components/devops/DevopsFooter.astro";
+import DevopsHeader from "../../components/devops/DevopsHeader.astro";
+import DevopsHeroSection from "../../components/devops/DevopsHeroSection.astro";
+import DevopsLightbox from "../../components/devops/DevopsLightbox.astro";
+import DevopsProjectsSection from "../../components/devops/DevopsProjectsSection.astro";
+import DevopsSkillsSection from "../../components/devops/DevopsSkillsSection.astro";
+import { devopsProjectCatalog } from "../../data/devops";
+import DevopsLayout from "../../layouts/DevopsLayout.astro";
+
+import { devopsCopy } from "../../data/devopsCopy";
+
+const lang = "en";
+const meta = devopsCopy.meta;
+---
+
+<DevopsLayout
+  title={meta.title[lang]}
+  description={meta.description[lang]}
+  ogDescription={meta.ogDescription[lang]}
+  lang={lang}
+>
+  <DevopsHeader lang={lang} />
+
+  <canvas id="pixel-field" aria-hidden="true"></canvas>
+
+  <main id="main">
+    <DevopsHeroSection lang={lang} />
+    <DevopsSkillsSection lang={lang} />
+    <DevopsExperienceSection lang={lang} />
+    <DevopsProjectsSection projects={devopsProjectCatalog} lang={lang} />
+    <DevopsEducationSection lang={lang} />
+    <DevopsContactSection lang={lang} />
+  </main>
+
+  <DevopsLightbox lang={lang} />
+  <DevopsFooter lang={lang} />
+</DevopsLayout>

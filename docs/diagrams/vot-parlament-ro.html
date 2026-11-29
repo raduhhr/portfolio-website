@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>vot-parlament runtime</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:960px">
+  <header class="head">
+    <p class="kicker">vot-parlament.ro // cum rulează · noiembrie 2026</p>
+    <h1>Pagini oficiale la intrare, voturi citabile la ieșire, nimic ghicit</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:220px">surse oficiale</p>
+  <p class="col-label" style="left:1030px;width:240px">edge</p>
+  <p class="col-label" style="left:1316px;width:228px">public</p>
+
+  <div class="node sm abs" id="cdep" style="left:56px;top:260px;width:220px;height:90px"><b>Camera Deputaților</b><span>voturi, proiecte, dosare</span></div>
+  <div class="node sm abs" id="senat" style="left:56px;top:370px;width:220px;height:90px"><b>Senat</b><span>voturi, dosare</span></div>
+  <div class="node sm abs" id="legis" style="left:56px;top:480px;width:220px;height:90px"><b>legislatie.just.ro</b><span>titlurile oficiale ale legilor</span></div>
+
+  <section class="zone home" style="left:316px;top:218px;width:670px;height:500px">
+    <p class="zone-label">tresor worker</p>
+  </section>
+
+  <div class="host" id="scheduler" style="left:340px;top:262px;width:290px;height:300px">
+    <p class="host-head"><b>Planificator</b><span>colectori</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>fiecare sursă la intervalul ei</li>
+      <li><i class="dot blue"></i>cam o cerere pe secundă pentru fiecare site</li>
+      <li><i class="dot blue"></i>fiecare pagină arhivată înainte de parsare</li>
+      <li><i class="dot blue"></i>reguli fixe de parsare; unde sursele diferă, se arată ambele</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="db" style="left:660px;top:262px;width:300px;height:130px"><b>PostgreSQL</b><span>voturi, poziția fiecărui parlamentar, dosare, capturi brute · roluri de owner și doar-citire</span></div>
+  <div class="node abs" id="api" style="left:660px;top:432px;width:300px;height:130px"><b>API · FastAPI</b><span>rol doar-citire · rezultate în cache o oră, reîncălzite de planificator</span></div>
+
+  <div class="node abs" id="checks" style="left:340px;top:596px;width:620px;height:96px"><b>Verificări programate</b><span>backup de noapte, actualizare Ce urmează, validator · scanare săptămânală a acoperirii și registrul parlamentarilor</span></div>
+
+  <div class="node abs" id="edge" style="left:1030px;top:432px;width:240px;height:130px"><b>VPS edge</b><span>frontend Astro randat pe server</span></div>
+  <div class="node abs" id="visitors" style="left:1316px;top:432px;width:228px;height:130px"><b>Vizitatori</b><span>vot-parlament.ro prin Cloudflare</span></div>
+
+  <p class="col-label" style="left:56px;width:1488px;top:752px">al doilea site</p>
+  <div class="node abs" id="cfp" style="left:56px;top:788px;width:1488px;height:96px"><b>ce face primăria? · MVP, în lucru</b><span>aceeași structură, rulată separat: API și bază de date proprii pe worker, Astro pe edge · datele primăriilor se publică în versiuni validate, cu posibilitate de revenire</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw blue"></i>date</span>
+    <span><i class="sw tube"></i>tunel wireguard</span>
+    <span class="right">fiecare număr trimite la o pagină oficială · sursa: predarea vot-parlament</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "blue", pts: ["@cdep:r", ["at", "@scheduler:l", "@cdep:r"]] },
+  { c: "blue", pts: ["@senat:r", ["at", "@scheduler:l", "@senat:r"]] },
+  { c: "blue", pts: ["@legis:r", ["at", "@scheduler:l", "@legis:r"]] },
+  { c: "blue", pts: [["at", "@scheduler:r", "@db:l"], "@db:l"] },
+  { c: "blue", pts: ["@db:b", "@api:t"] },
+  { c: "blue", tube: true, pts: ["@api:r", "@edge:l"], label: ["wireguard", 995, 486] },
+  { c: "blue", pts: ["@visitors:l", "@edge:r"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

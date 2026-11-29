@@ -1,0 +1,89 @@
+<script is:inline>
+  (() => {
+    const reducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion || typeof Element.prototype.animate !== "function") {
+      return;
+    }
+
+    function rise(element, delay, animations) {
+      if (!element) return;
+      animations.push(
+        element.animate(
+          [
+            { opacity: 0, transform: "translateY(20px)" },
+            { opacity: 1, transform: "none" }
+          ],
+          {
+            duration: 680,
+            delay,
+            easing: "cubic-bezier(.2,.7,.2,1)",
+            fill: "backwards"
+          }
+        )
+      );
+    }
+
+    function sweep(element, delay, animations) {
+      if (!element) return;
+
+      if (getComputedStyle(element).display === "inline") {
+        element.style.display = "inline-block";
+      }
+
+      animations.push(
+        element.animate(
+          [
+            { opacity: 0, clipPath: "inset(0 100% 0 0)", transform: "translateX(-14px)" },
+            { opacity: 1, clipPath: "inset(0 0 0 0)", transform: "translateX(0)" }
+          ],
+          {
+            duration: 880,
+            delay,
+            easing: "cubic-bezier(.22,.72,.2,1)",
+            fill: "backwards"
+          }
+        )
+      );
+    }
+
+    function finishIfStalled(animations) {
+      window.setTimeout(() => {
+        animations.forEach((animation) => {
+          try {
+            animation.finish();
+          } catch {}
+        });
+      }, 2100);
+    }
+
+    const animations = [];
+    const homeHero = document.querySelector(".photo-hero");
+    const albumHero = document.querySelector(".photo-album-hero");
+
+    if (homeHero) {
+      rise(homeHero.querySelector(".photo-hero__eyebrow"), 80, animations);
+      rise(homeHero.querySelector(".photo-home__title"), 180, animations);
+      sweep(homeHero.querySelector(".photo-home__title em"), 440, animations);
+      rise(homeHero.querySelector(".photo-home__lede"), 640, animations);
+      rise(homeHero.querySelector(".photo-hero__meta"), 780, animations);
+      homeHero
+        .querySelectorAll(".photo-hero__visual > *")
+        .forEach((element, index) => rise(element, 140 + index * 150, animations));
+    }
+
+    if (albumHero) {
+      rise(albumHero.querySelector(".photo-album-hero__back"), 60, animations);
+      rise(albumHero.querySelector(".photo-home__eyebrow"), 150, animations);
+      sweep(albumHero.querySelector(".photo-home__title"), 250, animations);
+      rise(albumHero.querySelector(".photo-home__lede"), 580, animations);
+      rise(albumHero.querySelector(".photo-album-hero__meta-line"), 720, animations);
+      albumHero
+        .querySelectorAll(".photo-album-hero__visual > *")
+        .forEach((element, index) => rise(element, 180 + index * 150, animations));
+    }
+
+    finishIfStalled(animations);
+  })();
+</script>

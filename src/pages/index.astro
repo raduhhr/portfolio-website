@@ -1,0 +1,174 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { personSchema, siteMetadata, socialPreview } from "../data/seo";
+import { getPublicImageDimensions } from "../lib/assetMetadata";
+import "../styles/root.css";
+
+const title = "Radu Circei | Web developer in Cluj-Napoca, DevOps support";
+const description =
+  "Radu Circei builds websites for small businesses in Cluj-Napoca and works in application and DevOps support. Also photography.";
+const rootPhotoCardImage = await getPublicImageDimensions("/photo/albums/colour/17963798683221415.jpg");
+const structuredData = [
+  {
+    "@type": "WebSite",
+    "@id": `${siteMetadata.siteUrl}/#website`,
+    name: siteMetadata.name,
+    url: siteMetadata.siteUrl,
+    description
+  },
+  personSchema,
+  {
+    "@type": "WebPage",
+    name: title,
+    url: `${siteMetadata.siteUrl}/`,
+    description,
+    image: `${siteMetadata.siteUrl}${socialPreview.rootImage}`,
+    primaryImageOfPage: `${siteMetadata.siteUrl}${socialPreview.rootImage}`,
+    isPartOf: {
+      "@id": `${siteMetadata.siteUrl}/#website`
+    },
+    about: {
+      "@id": `${siteMetadata.siteUrl}/#person`
+    }
+  }
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  socialImage={socialPreview.rootImage}
+  socialImageAlt="Radu Circei in pixel lettering above DevOps, Webdev and Photography."
+  socialImageWidth={socialPreview.width}
+  socialImageHeight={socialPreview.height}
+  structuredData={structuredData}
+  theme="root"
+  current="root"
+  chrome={false}
+>
+  <header class="root-masthead">
+    <h1>Radu Circei</h1>
+    <img src="/webdev/art/hero-row.svg" width="334" height="46" alt="" />
+  </header>
+
+  <section class="split-root" aria-label="Choose your branch">
+    <a class="split-root__panel split-root__panel--devops" href="/devops/">
+      <div class="split-root__meta">
+        <span>DevOps</span>
+      </div>
+
+      <div class="split-root__content">
+        <h2 class="split-root__title split-root__title--devops">
+          <span class="split-root__word split-root__word--devops" id="rootDevopsWord" data-text="DevOps">
+            DevOps
+          </span>
+        </h2>
+        <p class="split-root__lede">
+          L3 platform support, infrastructure projects, and operational calm.
+        </p>
+
+        <div class="split-root__ornament split-root__signal" aria-hidden="true">
+          <canvas id="rootSignal"></canvas>
+        </div>
+
+        <div class="split-root__actions" aria-hidden="true">
+          <span>Download CV</span>
+          <span>Email</span>
+          <span>GitHub</span>
+        </div>
+      </div>
+    </a>
+
+    <a class="split-root__panel split-root__panel--webdev" href="/webdev/">
+      <div class="split-root__meta"><span>radu.web</span><span aria-hidden="true">↗</span></div>
+      <div class="split-root__content">
+        <h2 class="split-root__title split-root__title--webdev">Webdev</h2>
+        <p class="split-root__lede">Independent websites for independent businesses.</p>
+        <div class="split-root__ornament root-project-window" aria-hidden="true">
+          <div class="root-window-bar"><span>×</span><i></i><span>↗</span></div>
+          <canvas class="root-webdev-field" id="rootWebdevField" width="360" height="180"></canvas>
+        </div>
+      </div>
+    </a>
+
+    <a class="split-root__panel split-root__panel--photo" href="/photo/">
+      <div class="split-root__meta">
+        <span>Photo</span>
+      </div>
+
+      <div class="split-root__content">
+        <h2 class="split-root__title split-root__title--photo">
+          <span class="split-root__photo-lockup">
+            <span class="split-root__photo-aperture" aria-hidden="true"></span>
+            <span class="split-root__word split-root__word--photo">Photo</span>
+          </span>
+        </h2>
+        <p class="split-root__lede">
+          Albums, selection, and the slower side of the same eye.
+        </p>
+
+        <div class="split-root__ornament split-root__photo-card" aria-hidden="true">
+          <div class="split-root__photo-card-bar">
+            <span>Current frame</span>
+            <span>Colour 2026</span>
+          </div>
+
+          <div class="split-root__photo-card-image">
+            <img
+              src="/photo/albums/colour/17963798683221415.jpg"
+              alt=""
+              width={rootPhotoCardImage?.width}
+              height={rootPhotoCardImage?.height}
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+    </a>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const devopsWord = document.getElementById("rootDevopsWord");
+
+      if (!devopsWord) return;
+
+      const fullText = devopsWord.getAttribute("data-text") || devopsWord.textContent || "";
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reducedMotion) {
+        devopsWord.textContent = fullText;
+        return;
+      }
+
+      devopsWord.textContent = "";
+      devopsWord.classList.add("is-typing");
+
+      let index = 0;
+
+      function finishTyping() {
+        devopsWord.textContent = fullText;
+        devopsWord.classList.remove("is-typing");
+      }
+
+      function step() {
+        index += 1;
+        devopsWord.textContent = fullText.slice(0, index);
+
+        if (index >= fullText.length) {
+          window.setTimeout(finishTyping, 140);
+          return;
+        }
+
+        window.setTimeout(step, 110);
+      }
+
+      window.setTimeout(step, 180);
+    })();
+  </script>
+  <script>
+    import "../scripts/root-signal.js";
+    import "../scripts/root-webdev-field.js";
+  </script>
+</BaseLayout>

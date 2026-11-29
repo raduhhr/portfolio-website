@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Tresor Index runtime</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:850px">
+  <header class="head">
+    <p class="kicker">tresor index // cum rulează · noiembrie 2026</p>
+    <h1>Cam 90 de surse, o arhivă cu versiuni, peste 300.000 de înregistrări</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:260px">surse</p>
+  <p class="col-label" style="left:356px;width:300px">colectare</p>
+  <p class="col-label" style="left:696px;width:320px">stocare · worker</p>
+  <p class="col-label" style="left:1056px;width:488px">utilizare</p>
+
+  <div class="node abs" id="src" style="left:56px;top:250px;width:260px;height:514px">
+    <b>Registrul surselor</b><span>sincronizat din Ansible; o sursă nouă e o schimbare de config</span>
+    <p class="sub">știri</p><ul><li>România, lume, tehnologie</li></ul>
+    <p class="sub">imobiliare</p><ul><li>case + apartamente, toată România</li><li>OLX, Storia, Publi24, Romimo</li></ul>
+    <p class="sub">joburi</p><ul><li>pagini publice de cariere</li><li>căutări LinkedIn prin rotație</li></ul>
+  </div>
+
+  <div class="node abs" id="sched" style="left:356px;top:250px;width:300px;height:210px">
+    <b>Planificator + colectori</b>
+    <ul>
+      <li>loturi limitate, ritm pe fiecare host</li>
+      <li>imobiliare la 30 min, împărțite pe județ + preț</li>
+      <li>pauze între reîncercări, circuit breakers</li>
+      <li>cursorul avansează doar după ce scrierile reușesc</li>
+    </ul>
+  </div>
+  <div class="node abs" id="cli" style="left:356px;top:494px;width:300px;height:110px">
+    <b>tresor-index-cli</b><span>deploy, status, rulări punctuale, ultimele anunțuri, rezumate pe zone</span>
+  </div>
+  <div class="node abs" id="vot" style="left:356px;top:636px;width:300px;height:128px">
+    <b>vot-parlament</b><span>colector și API proprii, bază de date proprie pe același server</span>
+  </div>
+
+  <div class="host" id="pg" style="left:696px;top:250px;width:320px;height:514px">
+    <p class="host-head"><b>PostgreSQL</b><span>doar în rețeaua internă</span></p>
+    <ul class="list">
+      <li><i class="dot yellow"></i>surse, rulări de colectare, stare</li>
+      <li><i class="dot yellow"></i>items + item_versions</li>
+      <li><i class="dot yellow"></i>observații: preț, suprafață, camere, locație, vânzător</li>
+      <li><i class="dot yellow"></i>înregistrări în carantină</li>
+      <li><i class="dot yellow"></i>potriviri de joburi + tracker</li>
+      <li><i class="dot yellow"></i>planuri de livrare a rapoartelor</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="grafana" style="left:1056px;top:250px;width:488px;height:96px">
+    <b>Grafana</b><span>rol doar-citire · dashboarduri de știri, tech și imobiliare</span>
+  </div>
+  <div class="node abs" id="jobs" style="left:1056px;top:370px;width:488px;height:120px">
+    <b>Portal de joburi</b>
+    <ul><li>evaluator determinist, citează anunțul, fără LLM</li><li>tracker · prietenii intră prin Cloudflare Access</li></ul>
+  </div>
+  <div class="node abs" id="reports" style="left:1056px;top:514px;width:488px;height:90px">
+    <b>Rapoartele de vineri</b><span>știri, tech, imobiliare · o trimitere eșuată reia doar părțile netrimise</span>
+  </div>
+  <div class="node abs" id="backup" style="left:1056px;top:636px;width:488px;height:128px">
+    <b>Backups</b>
+    <ul><li>dump zilnic la 02:15 · păstrează 7 zilnice, 4 săptămânale</li><li>checkpoint lunar în R2</li><li>verificare zilnică de stare</li></ul>
+  </div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw yellow"></i>date</span>
+    <span><i class="sw coral"></i>control operator</span>
+    <span><i class="sw navy"></i>backup</span>
+    <span><i class="sw lan"></i>server comun</span>
+    <span class="right">sursa: repo-ul tresor, rolul tresor-index</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "yellow", pts: ["@src:r+-152", "@sched:l"] },
+  { c: "yellow", pts: ["@sched:r", "@pg:l+-152"] },
+  { c: "coral", pts: ["@cli:t", "@sched:b"] },
+  { c: "coral", pts: ["@cli:r", "@pg:l+42"] },
+  { c: "lan", pts: ["@vot:r", "@pg:l+193"], dash: true },
+  { c: "yellow", pts: ["@pg:r+-209", "@grafana:l"] },
+  { c: "yellow", pts: ["@pg:r+-77", "@jobs:l"] },
+  { c: "yellow", pts: ["@pg:r+52", "@reports:l"] },
+  { c: "navy", pts: ["@pg:r+193", "@backup:l"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

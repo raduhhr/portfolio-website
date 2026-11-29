@@ -1,0 +1,49 @@
+---
+interface Props {
+  albumTitle: string;
+}
+
+const { albumTitle } = Astro.props as Props;
+---
+
+<dialog class="photo-lightbox" data-photo-lightbox aria-label={`${albumTitle} expanded photo`}>
+  <button
+    type="button"
+    class="photo-lightbox__close"
+    data-photo-lightbox-close
+    aria-label="Close expanded photo"
+    autofocus
+  >
+    <span aria-hidden="true">&#10005;</span>
+    <span>Close</span>
+  </button>
+  <button
+    type="button"
+    class="photo-lightbox__nav photo-lightbox__nav--prev"
+    data-photo-lightbox-prev
+    aria-label="Previous photo"
+  >
+    <span class="photo-lightbox__nav-label">Prev</span>
+    <span class="photo-lightbox__nav-arrow" aria-hidden="true">&larr;</span>
+  </button>
+  <button
+    type="button"
+    class="photo-lightbox__nav photo-lightbox__nav--next"
+    data-photo-lightbox-next
+    aria-label="Next photo"
+  >
+    <span class="photo-lightbox__nav-label">Next</span>
+    <span class="photo-lightbox__nav-arrow" aria-hidden="true">&rarr;</span>
+  </button>
+  <span class="photo-lightbox__hint" data-photo-lightbox-hint aria-hidden="true">
+    <span class="photo-lightbox__hint-count" data-photo-lightbox-count hidden></span>
+    <span class="photo-lightbox__hint-meta" data-photo-lightbox-meta>Tap outside / esc</span>
+  </span>
+  <div class="photo-lightbox__stage">
+    <div class="photo-lightbox__frame">
+      <img class="photo-lightbox__image" data-photo-lightbox-image src="" alt="" />
+    </div>
+  </div>
+</dialog>
+
+<script is:inline src="/photo/lightbox.js"></script>

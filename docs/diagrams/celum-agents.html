@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>CELUM agents</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:850px">
+  <header class="head">
+    <p class="kicker">celum // ai agents in jira service management</p>
+    <h1>Five agents across the ticket lifecycle, a person at every gate</h1>
+  </header>
+
+  <!-- phase 1 -->
+  <p class="col-label" style="left:56px;width:1488px">phase 1 · intake and triage</p>
+  <div class="node sm abs" id="request" style="left:56px;top:252px;width:240px;height:116px"><b>New request</b><span>customer ticket in JSM</span></div>
+  <div class="node abs" id="complete" style="left:352px;top:252px;width:360px;height:116px"><b>Request completeness</b><span>fields, products, versions · ready, clarify, or correct</span></div>
+  <div class="node abs" id="worktype" style="left:768px;top:252px;width:360px;height:116px"><b>Work type</b><span>support, bug, feature, or service · with reasoning</span></div>
+  <div class="node ink abs" id="engineer" style="left:1184px;top:252px;width:360px;height:116px"><b>Support engineer</b><span>reviews the suggestions, decides, resolves</span></div>
+
+  <!-- phase 2 -->
+  <p class="col-label" style="left:56px;width:1488px;top:420px">phase 2 · resolution and knowledge</p>
+  <div class="node sm abs" id="closed" style="left:56px;top:454px;width:208px;height:128px"><b>Closed ticket</b><span>full history in JSM</span></div>
+  <div class="node abs" id="summarizer" style="left:312px;top:454px;width:208px;height:128px"><b>Summarizer</b><span>7-field JSON · no tools, no outside sources</span></div>
+  <div class="node abs" id="librarian" style="left:568px;top:454px;width:208px;height:128px"><b>KB librarian</b><span>clusters repeats, checks the KB, keeps a watchlist</span></div>
+  <div class="node ink abs" id="approve" style="left:824px;top:454px;width:208px;height:128px"><b>Approval</b><span>support lead picks recurring gaps</span></div>
+  <div class="node abs" id="creator" style="left:1080px;top:454px;width:208px;height:128px"><b>KB creator</b><span>standard article draft, staged</span></div>
+  <div class="node ink abs" id="publish" style="left:1336px;top:454px;width:208px;height:128px"><b>Review + publish</b><span>nothing goes live unreviewed</span></div>
+
+  <!-- testing -->
+  <p class="col-label" style="left:56px;width:1488px;top:634px">testing</p>
+  <div class="node abs" id="runner" style="left:56px;top:668px;width:1488px;height:96px"><b>Playwright runner · Node.js</b><span>drives the real JSM and Rovo screens in sandbox and production · validates JSON, repairs formatting, retries in a fresh session · runs past 200 tickets</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw blue"></i>ticket flow</span>
+    <span><i class="sw yellow"></i>knowledge</span>
+    <span><i class="sw coral"></i>testing</span>
+    <span class="right">dark border: a person decides · ai suggests or prepares</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "blue", pts: ["@request:r", "@complete:l"] },
+  { c: "blue", pts: ["@complete:r", "@worktype:l"] },
+  { c: "blue", pts: ["@worktype:r", "@engineer:l"] },
+  { c: "yellow", pts: ["@closed:r", "@summarizer:l"] },
+  { c: "yellow", pts: ["@summarizer:r", "@librarian:l"] },
+  { c: "yellow", pts: ["@librarian:r", "@approve:l"] },
+  { c: "yellow", pts: ["@approve:r", "@creator:l"] },
+  { c: "yellow", pts: ["@creator:r", "@publish:l"] },
+  { c: "coral", dash: true, pts: ["@runner:t+-384", "@summarizer:b"] },
+  { c: "coral", dash: true, pts: ["@runner:t+-128", "@librarian:b"] },
+  { c: "coral", dash: true, pts: ["@runner:t+-256", "@complete:b+12"], label: ["regression runs", 556, 404], anchor: "start" },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

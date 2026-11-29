@@ -1,0 +1,151 @@
+---
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+import { siteMetadata } from "../../data/seo";
+
+interface Props {
+  lang?: DevopsLang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const t = devopsCopy.contact;
+
+const googleProfileUrl = "https://www.google.com/maps/place/?q=place_id:ChIJofAG2jw3yaQR6sdVLSWUEN4";
+---
+
+<section id="contact" class="reveal">
+  <div class="contact-marquee" data-pixel-marquee aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="section-header contact-heading">
+      <p>{t.kicker[lang]}</p>
+      <h2>{t.title[lang]}</h2>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p>{t.intro[lang]}</p>
+        <dl class="contact-facts" aria-label={t.factsLabel[lang]}>
+          {
+            t.facts.map((fact) => (
+              <div>
+                <dt>{fact.term[lang]}</dt>
+                <dd>{fact.value[lang]}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="contact-links">
+          <a
+            class="contact-link"
+            href="https://github.com/raduhhr"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.github[lang]}
+          >
+            github/raduhhr
+          </a>
+          <a
+            class="contact-link"
+            href="https://www.linkedin.com/in/radu-circei/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.linkedin[lang]}
+          >
+            linkedin/radu-circei
+          </a>
+          <a
+            class="contact-link"
+            href={`https://wa.me/${siteMetadata.phone.slice(1)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.whatsapp[lang]}
+          >
+            whatsapp
+          </a>
+          <a
+            class="contact-link"
+            href={googleProfileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.googleLabel[lang]}
+          >
+            {t.google[lang]}
+          </a>
+          <a
+            class="contact-link"
+            href="/devops/Radu_Circei-2911.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            download
+            aria-label={t.cvLabel[lang]}
+          >
+            {t.cv[lang]}
+          </a>
+        </div>
+      </div>
+
+      <div id="contact-form-slot">
+        <div class="contact-form">
+          <form id="contactForm">
+            <div class="form-group">
+              <label for="name">{t.name[lang]}</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                minlength="2"
+                maxlength="100"
+                autocomplete="name"
+                aria-describedby="nameError"
+              />
+              <div id="nameError" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">{t.email[lang]}</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                maxlength="254"
+                autocomplete="email"
+                aria-describedby="emailError"
+              />
+              <div id="emailError" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="message">{t.message[lang]}</label>
+              <textarea
+                id="message"
+                name="message"
+                rows="6"
+                required
+                minlength="10"
+                maxlength="2000"
+                aria-describedby="messageError charCount"
+              ></textarea>
+              <div id="messageError" class="field-error"></div>
+              <div id="charCount" class="char-count">0 / 2000</div>
+            </div>
+
+            <div class="form-group">
+              <p class="form-group__label" id="turnstile-label">{t.verification[lang]}</p>
+              <div
+                class="cf-turnstile"
+                id="cf-turnstile"
+                data-sitekey="1x00000000000000000000AA"
+                aria-labelledby="turnstile-label"
+              ></div>
+            </div>
+
+            <button type="submit">{t.send[lang]}</button>
+          </form>
+          <div id="statusMessage" role="alert" aria-live="polite"></div>
+          <div id="loader" class="loader">{t.sending[lang]}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

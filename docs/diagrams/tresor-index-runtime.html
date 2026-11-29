@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Tresor Index runtime</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:850px">
+  <header class="head">
+    <p class="kicker">tresor index // runtime · november 2026</p>
+    <h1>About 90 sources, one versioned archive, 300,000+ records</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:260px">sources</p>
+  <p class="col-label" style="left:356px;width:300px">collect</p>
+  <p class="col-label" style="left:696px;width:320px">store · worker</p>
+  <p class="col-label" style="left:1056px;width:488px">use</p>
+
+  <div class="node abs" id="src" style="left:56px;top:250px;width:260px;height:514px">
+    <b>Source registry</b><span>reconciled from Ansible; a new feed is a config change</span>
+    <p class="sub">news</p><ul><li>Romanian, world, technology</li></ul>
+    <p class="sub">property</p><ul><li>houses + flats, all of Romania</li><li>OLX, Storia, Publi24, Romimo</li></ul>
+    <p class="sub">jobs</p><ul><li>public company boards</li><li>rotating LinkedIn searches</li></ul>
+  </div>
+
+  <div class="node abs" id="sched" style="left:356px;top:250px;width:300px;height:210px">
+    <b>Scheduler + collectors</b>
+    <ul>
+      <li>bounded batches, host pacing</li>
+      <li>property every 30 min, split by county + price</li>
+      <li>retry pauses, circuit breakers</li>
+      <li>cursor advances only after writes land</li>
+    </ul>
+  </div>
+  <div class="node abs" id="cli" style="left:356px;top:494px;width:300px;height:110px">
+    <b>tresor-index-cli</b><span>deploy, status, one-off runs, latest listings, district summaries</span>
+  </div>
+  <div class="node abs" id="vot" style="left:356px;top:636px;width:300px;height:128px">
+    <b>vot-parlament</b><span>own collector and API, own database on the same server</span>
+  </div>
+
+  <div class="host" id="pg" style="left:696px;top:250px;width:320px;height:514px">
+    <p class="host-head"><b>PostgreSQL</b><span>internal network only</span></p>
+    <ul class="list">
+      <li><i class="dot yellow"></i>sources, fetch runs, health</li>
+      <li><i class="dot yellow"></i>items + item_versions</li>
+      <li><i class="dot yellow"></i>observations: price, area, rooms, location, seller</li>
+      <li><i class="dot yellow"></i>quarantined records</li>
+      <li><i class="dot yellow"></i>job matches + tracker</li>
+      <li><i class="dot yellow"></i>report delivery plans</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="grafana" style="left:1056px;top:250px;width:488px;height:96px">
+    <b>Grafana</b><span>read-only role · news, tech and real-estate dashboards</span>
+  </div>
+  <div class="node abs" id="jobs" style="left:1056px;top:370px;width:488px;height:120px">
+    <b>Jobs portal</b>
+    <ul><li>deterministic evaluator, quotes the listing, no LLM</li><li>tracker · friends sign in through Cloudflare Access</li></ul>
+  </div>
+  <div class="node abs" id="reports" style="left:1056px;top:514px;width:488px;height:90px">
+    <b>Friday reports</b><span>news, tech, property · a failed send resumes the unsent parts</span>
+  </div>
+  <div class="node abs" id="backup" style="left:1056px;top:636px;width:488px;height:128px">
+    <b>Backups</b>
+    <ul><li>daily dump at 02:15 · keeps 7 daily, 4 weekly</li><li>monthly checkpoint to R2</li><li>daily health check</li></ul>
+  </div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw yellow"></i>data</span>
+    <span><i class="sw coral"></i>operator control</span>
+    <span><i class="sw navy"></i>backup</span>
+    <span><i class="sw lan"></i>shared server</span>
+    <span class="right">source: tresor repo, tresor-index role</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "yellow", pts: ["@src:r+-152", "@sched:l"] },
+  { c: "yellow", pts: ["@sched:r", "@pg:l+-152"] },
+  { c: "coral", pts: ["@cli:t", "@sched:b"] },
+  { c: "coral", pts: ["@cli:r", "@pg:l+42"] },
+  { c: "lan", pts: ["@vot:r", "@pg:l+193"], dash: true },
+  { c: "yellow", pts: ["@pg:r+-209", "@grafana:l"] },
+  { c: "yellow", pts: ["@pg:r+-77", "@jobs:l"] },
+  { c: "yellow", pts: ["@pg:r+52", "@reports:l"] },
+  { c: "navy", pts: ["@pg:r+193", "@backup:l"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

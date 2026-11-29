@@ -1,0 +1,31 @@
+---
+import { type WebdevLang } from "../../data/webdevCopy";
+import { casePath, webdevCaseCopy, webdevCases } from "../../data/webdevCases";
+
+interface Props {
+  lang?: WebdevLang;
+}
+
+const { lang = "ro" } = Astro.props as Props;
+const copy = webdevCaseCopy;
+---
+
+<section class="hero case-index" aria-labelledby="case-index-title">
+  <div class="wrap">
+    <p class="section-label">{copy.indexBody[lang]}</p>
+    <h1 id="case-index-title" class="hero-title"><span data-scramble>{copy.indexTitle[lang]}</span></h1>
+    <ol class="case-list">
+      {webdevCases.map((study, index) => (
+        <li>
+          <a href={casePath(study.slug, lang)}>
+            <img src={study.client.gallery[0].src} alt="" width="1800" height="1407" loading="lazy" decoding="async" />
+            <span class="case-list__num">{index + 1}/3</span>
+            <span class="case-list__name">{study.client.name}</span>
+            <span class="case-list__line">{study.client.statement[lang]}</span>
+            <span class="case-list__read">{copy.read[lang]} →</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

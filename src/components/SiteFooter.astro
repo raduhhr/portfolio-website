@@ -1,0 +1,25 @@
+---
+interface Props {
+  theme?: "root" | "devops" | "photo" | "webdev";
+}
+
+const { theme = "root" } = Astro.props as Props;
+
+const footerCopy =
+  theme === "photo"
+    ? {
+        lead: "Published slowly. Outside the feed.",
+        meta: "radu / 2026"
+      }
+    : {
+        lead: "Built as a split studio: operational work on one side, image work on the other.",
+        meta: "Static by default. Structured enough to grow later."
+      };
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>{footerCopy.lead}</p>
+    {footerCopy.meta ? <p class="footer-meta">{footerCopy.meta}</p> : null}
+  </div>
+</footer>

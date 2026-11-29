@@ -1,0 +1,194 @@
+---
+import type { DevopsProjectRecord } from "../../data/devops";
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+import ProjectDetailDialog from "./ProjectDetailDialog.astro";
+
+interface Props {
+  projects: DevopsProjectRecord[];
+  lang?: DevopsLang;
+}
+
+const { projects, lang = "en" } = Astro.props as Props;
+const t = devopsCopy.projects;
+const byId = new Map(projects.map((project) => [project.id, project]));
+const flagshipId = "tresor";
+let projectNumber = 0;
+const projectGroups = [
+  {
+    id: "commercial",
+    label: t.commercial[lang],
+    ids: ["ai-chatbot", "dream-sails-migration", "client-website-migration", "alin-rusu-portfolio"]
+  },
+  {
+    id: "personal",
+    label: t.personal[lang],
+    ids: ["tresor", "tresor-index", "vot-parlament", "tresor-radio-watcher", "batch-yt-downloader", "portfolio-website"]
+  }
+].map((group) => ({
+  id: group.id,
+  label: group.label,
+  items: group.ids
+    .map((id) => byId.get(id))
+    .filter((project): project is DevopsProjectRecord => Boolean(project))
+    .map((project) => ({ project, number: String(++projectNumber).padStart(2, "0") }))
+}));
+const shownProjects = projectGroups.flatMap((group) => group.items.map((item) => item.project));
+
+const getAction = (project: DevopsProjectRecord) => {
+  const href = project.linkHref ?? project.repoHref;
+  if (!href) return null;
+
+  return {
+    href,
+    label: project.linkLabel ?? t.repo[lang],
+    ariaLabel: `${t.open[lang]} ${project.title}: ${project.linkHref ? t.liveSite[lang] : t.repository[lang]}`
+  };
+};
+
+const getStatusAction = (project: DevopsProjectRecord) =>
+  project.statusHref
+    ? {
+        href: project.statusHref,
+        label: "status",
+        ariaLabel: `${t.open[lang]} ${project.title}: ${t.statusPage[lang]}`
+      }
+    : null;
+
+const thumbnail = (src: string) => `/devops/thumbs/${src.split("/").pop()?.replace(/\.\w+$/, "")}.webp`;
+const thumbOf = (project: DevopsProjectRecord) => project.thumbSrc ?? (project.heroSrc ? thumbnail(project.heroSrc) : undefined);
+const thumbAlt = (project: DevopsProjectRecord) =>
+  lang === "ro"
+    ? `${project.thumbDarkSrc ? "Diagrama" : "Captură de ecran a"} proiectului ${project.title}`
+    : `${project.title} project ${project.thumbDarkSrc ? "diagram" : "screenshot"}`;
+
+const pluralizeProject = (count: number) => `${count} ${count === 1 ? t.one[lang] : t.many[lang]}`;
+---
+
+<section id="projects" class="reveal">
+  <div class="wrap">
+    <div class="section-header">
+      <h2>{t.title[lang]}</h2>
+    </div>
+
+    <p class="project-note">{t.note[lang]}</p>
+
+    <div class="projects-root">
+      {
+        projectGroups.map((group) => group.items.length ? (
+          <div class="project-group">
+            <div class="project-group__header">
+              <h3 id={`project-group-${group.id}`}>{group.label}</h3>
+              <span class="project-group__count">{pluralizeProject(group.items.length)}</span>
+            </div>
+
+            {group.items.map(({ project, number }) => {
+              const action = getAction(project);
+              const statusAction = getStatusAction(project);
+              const thumb = thumbOf(project);
+              const figure = thumb ? (
+                <figure class:list={["project-card__hero", project.id === flagshipId && "project-card__hero--flagship", project.thumbDarkSrc && "project-card__hero--diagram"]}>
+                  <img class:list={[project.thumbDarkSrc && "project-thumb-light"]} src={thumb} alt={thumbAlt(project)} loading="lazy" decoding="async" />
+                  {project.thumbDarkSrc ? (
+                    <img class="project-thumb-dark" src={project.thumbDarkSrc} alt={thumbAlt(project)} loading="lazy" decoding="async" />
+                  ) : null}
+                </figure>
+              ) : null;
+
+              return project.id === flagshipId ? (
+                <article class:list={["project-flagship", thumb && "project-flagship--media"]} data-project-card>
+                  <div class="project-flagship__body">
+                    <div class="project-flagship__header">
+                      <div class="project-flagship__title-row">
+                        <span class="project-cv-section__number">{number}</span>
+                        <h4 class="project-flagship__title">{project.title}</h4>
+                        <span class="project-flagship__pill">{t.flagship[lang]}</span>
+                      </div>
+
+                      <div class="project-card__meta">
+                        {statusAction ? (
+                          <a class="project-card__repo project-card__repo--status" href={statusAction.href} target="_blank" rel="noopener noreferrer" aria-label={statusAction.ariaLabel}>
+                            {statusAction.label}
+                          </a>
+                        ) : null}
+                        {action ? (
+                          <a class="project-card__repo" href={action.href} target="_blank" rel="noopener noreferrer" aria-label={action.ariaLabel}>
+                            {action.label}
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <p class="project-flagship__summary">{project.cardSummary}</p>
+
+                    <div class="tags">
+                      {project.topTags.map((tag) => <span class="tag">{tag}</span>)}
+                    </div>
+
+                    <div class="project-card__actions">
+                      <button type="button" class="project-card__expand" data-project-open={project.id} aria-controls={`project-detail-${project.id}`} aria-haspopup="dialog">
+                        {t.details[lang]} <span aria-hidden="true">&#8594;</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {figure}
+                </article>
+              ) : (
+                <div class="project-cv-section">
+                  <div class="project-featured-grid project-featured-grid--single">
+                    <article class:list={["project-card", !thumb && "project-card--text"]} data-project-card>
+                      {figure}
+
+                      <div class="project-card__body">
+                        {project.group === "website" ? <p class="project-discipline">{t.web[lang]}</p> : null}
+                        <div class="project-card__header">
+                          <div class="project-card__heading">
+                            <span class="project-cv-section__number">{number}</span>
+                            <h4 class="project-card__title">{project.title}</h4>
+                          </div>
+
+                          <div class="project-card__meta">
+                            {project.statusLabel ? <span class="project-card__status">{project.statusLabel}</span> : null}
+                            {statusAction ? (
+                              <a class="project-card__repo project-card__repo--status" href={statusAction.href} target="_blank" rel="noopener noreferrer" aria-label={statusAction.ariaLabel}>
+                                {statusAction.label}
+                              </a>
+                            ) : null}
+                            {action ? (
+                              <a class="project-card__repo" href={action.href} target="_blank" rel="noopener noreferrer" aria-label={action.ariaLabel}>
+                                {action.label}
+                              </a>
+                            ) : null}
+                            {project.secondaryLinkHref ? (
+                              <a class="project-card__repo" href={project.secondaryLinkHref} target="_blank" rel="noopener noreferrer" aria-label={`${t.open[lang]} ${project.title}: ${project.secondaryLinkLabel ?? t.secondSite[lang]}`}>
+                                {project.secondaryLinkLabel ?? t.site[lang]}
+                              </a>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        <p class="project-card__summary">{project.cardSummary}</p>
+
+                        <div class="tags">
+                          {project.topTags.map((tag) => <span class="tag">{tag}</span>)}
+                        </div>
+
+                        <div class="project-card__actions">
+                          <button type="button" class="project-card__expand" data-project-open={project.id} aria-controls={`project-detail-${project.id}`} aria-haspopup="dialog">
+                            {t.details[lang]} <span aria-hidden="true">&#8594;</span>
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : null)
+      }
+    </div>
+
+    {shownProjects.map((project) => <ProjectDetailDialog project={project} lang={lang} />)}
+  </div>
+</section>

@@ -1,0 +1,151 @@
+---
+import type { DevopsProjectRecord } from "../../data/devops";
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+import ProjectDetailMedia from "./ProjectDetailMedia.astro";
+
+interface Props {
+  project: DevopsProjectRecord;
+  lang?: DevopsLang;
+}
+
+const { project, lang = "en" } = Astro.props as Props;
+const t = devopsCopy.projects;
+const eyebrow =
+  project.group === "featured" ? t.caseStudy[lang] : project.group === "website" ? t.website[lang] : t.project[lang];
+const primaryActionHref = project.linkHref ?? project.repoHref;
+---
+
+<dialog
+  class="project-detail"
+  id={`project-detail-${project.id}`}
+  data-project-detail={project.id}
+  aria-labelledby={`project-detail-title-${project.id}`}
+>
+  <div class="project-detail__shell">
+    <article class="project-detail__panel">
+      <div class="project-detail__toolbar">
+        <span class="project-detail__crumb">// {eyebrow}</span>
+        <button
+          type="button"
+          class="project-detail__close"
+          data-project-detail-close
+          aria-label={t.closeDetails[lang].replace("{title}", project.title)}
+          autofocus
+        >
+          <span class="project-detail__close-mark" aria-hidden="true">&#10005;</span>
+          <span>{t.close[lang]}</span>
+        </button>
+      </div>
+
+      <div class="project-detail__scroll">
+        <div class="project-detail__header">
+          <div class="project-detail__topline">
+            <p class="project-detail__eyebrow">{eyebrow}</p>
+            {project.statusLabel ? <span class="project-card__status">{project.statusLabel}</span> : null}
+          </div>
+          <h3 class="project-detail__title" id={`project-detail-title-${project.id}`}>
+            {project.title}
+          </h3>
+          <p class="project-detail__summary">{project.detailSummary}</p>
+
+          <div class="project-detail__footer">
+            <div class="tags project-detail__tags">
+              {project.detailTags.map((tag) => <span class="tag">{tag}</span>)}
+            </div>
+
+            {
+              project.statusHref || primaryActionHref || project.secondaryLinkHref ? (
+                <div class="project-detail__actions">
+                  {
+                    project.statusHref ? (
+                      <a
+                        class="btn secondary project-detail__repo project-detail__repo--status"
+                        href={project.statusHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${t.open[lang]} ${project.title}: ${t.statusPage[lang]}`}
+                      >
+                        status()
+                      </a>
+                    ) : null
+                  }
+                  {
+                    primaryActionHref ? (
+                      <a
+                        class="btn secondary project-detail__repo"
+                        href={primaryActionHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${t.open[lang]} ${project.title}: ${project.linkHref ? t.liveSite[lang] : t.repository[lang]}`}
+                      >
+                        {(project.linkLabel ?? t.repo[lang]) + "()"}
+                      </a>
+                    ) : null
+                  }
+                  {
+                    project.secondaryLinkHref ? (
+                      <a
+                        class="btn secondary project-detail__repo"
+                        href={project.secondaryLinkHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${t.open[lang]} ${project.title}: ${project.secondaryLinkLabel ?? t.secondSite[lang]}`}
+                      >
+                        {(project.secondaryLinkLabel ?? t.site[lang]) + "()"}
+                      </a>
+                    ) : null
+                  }
+                </div>
+              ) : null
+            }
+          </div>
+        </div>
+
+        <div class="project-detail__sections">
+          {
+            project.sections.map((section) => (
+              <div
+                class:list={[
+                  "project-detail__section",
+                  section.heading && "project-detail__section--headed",
+                  (section.body || section.items?.length) && "project-detail__section--text",
+                  section.images?.length && "project-detail__section--media",
+                  (section.body || section.items?.length) && section.images?.length && "project-detail__section--mixed"
+                ]}
+              >
+                {section.heading ? <h4>{section.heading}</h4> : null}
+                {section.body ? <p>{section.body}</p> : null}
+                {section.items?.length ? (
+                  <ul class="project-detail__list">
+                    {section.items.map((item) => (
+                      <li class:list={[item.label ? "project-detail__row" : "project-detail__bullet"]}>
+                        {item.label ? (
+                          item.href ? (
+                            <a class="project-detail__label" href={item.href} target="_blank" rel="noreferrer">
+                              {item.label}
+                            </a>
+                          ) : (
+                            <span class="project-detail__label">{item.label}</span>
+                          )
+                        ) : null}
+                        <span>{item.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {section.images?.length ? (
+                  <ProjectDetailMedia
+                    images={section.images}
+                    projectId={project.id}
+                    projectTitle={project.title}
+                    lang={lang}
+                  />
+                ) : null}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </article>
+  </div>
+</dialog>

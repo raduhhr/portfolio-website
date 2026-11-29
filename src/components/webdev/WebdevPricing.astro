@@ -1,0 +1,44 @@
+---
+import { webdevCare, webdevHome, webdevPackages, type WebdevLang } from "../../data/webdevCopy";
+import { guidePath, webdevGuide } from "../../data/webdevGuide";
+
+interface Props {
+  lang?: WebdevLang;
+}
+
+const { lang = "ro" } = Astro.props as Props;
+const p = webdevHome.pricing;
+---
+
+<section class="section-pad" id="pricing">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>{p.title[lang]}</h2>
+      <p>{p.body[lang]}</p>
+    </div>
+    <div class="price-list" data-reveal>
+      {
+        webdevPackages.map((plan) => (
+          <article class="price-plan" data-scramble-group>
+            <h3>{plan.name[lang]}</h3>
+            <p class="price-plan__use">{plan.use[lang]}</p>
+            <p class="price-plan__amount">{"from" in plan && <small>{plan.from[lang]}</small>}<span data-scramble>{plan.amount[lang]}</span></p>
+            <p class="price-plan__local">{plan.local[lang]}</p>
+            <ul>
+              {plan.items[lang].map((item) => <li>{item}</li>)}
+            </ul>
+            <a class="price-plan__example" href={plan.example.href}><span class={`key key--${plan.color}`} aria-hidden="true">↓</span>{p.example[lang]}: {plan.example.name}</a>
+          </article>
+        ))
+      }
+    </div>
+    <div class="after">
+      <h3>{p.afterTitle[lang]}</h3>
+      <div class="after-prices">
+        {webdevCare.map((item) => <p><strong>{item.price[lang]}</strong>{item.sub[lang]}</p>)}
+      </div>
+      <p>{p.afterBody[lang]}</p>
+      <p><a class="text-link" href={guidePath(lang)}>{webdevGuide.link[lang]} →</a></p>
+    </div>
+  </div>
+</section>

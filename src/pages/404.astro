@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="404 | Radu Circei"
+  description="The requested page could not be found."
+  theme="root"
+  current="root"
+  noIndex={true}
+>
+  <section class="section">
+    <div class="container">
+      <div class="hero-copy">
+        <p class="eyebrow">404</p>
+        <h1 class="display">Page not found.</h1>
+        <p class="lede">
+          The link may be outdated, or the address might be off.
+        </p>
+        <div class="pill-row">
+          <a class="pill" href="/">home</a>
+          <a class="pill" href="/devops/">devops</a>
+          <a class="pill" href="/webdev/">webdev</a>
+          <a class="pill" href="/photo/">photo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+import { webdevHome, type WebdevLang } from "../../data/webdevCopy";
+import { webdevBrandMark } from "../../data/webdevNavIcons";
+import { guidePath, webdevGuide } from "../../data/webdevGuide";
+import { siteMetadata } from "../../data/seo";
+
+interface Props {
+  baseHref?: string;
+  lang?: WebdevLang;
+}
+
+const { baseHref = "", lang = "ro" } = Astro.props as Props;
+const href = (hash: string) => `${baseHref}${hash}`;
+const nav = webdevHome.nav;
+const footer = webdevHome.footer;
+const casesHref = lang === "en" ? "/webdev/en/case-studies/" : "/webdev/studii-de-caz/";
+const fallbackEmail = "contact@raduhhr.xyz";
+const googleProfile = "https://www.google.com/maps/place/?q=place_id:ChIJofAG2jw3yaQR6sdVLSWUEN4";
+---
+
+<footer class="foot" id="footer">
+  <div class="foot-inner">
+    <a class="footer-brand" href={href("#top")} aria-label="Radu Circei webdev">
+      <svg class="footer-mark" viewBox="0 0 25 14" width="50" height="28" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={webdevBrandMark} /></svg>
+      <span>radu.web</span>
+    </a>
+    <div class="foot-buttons">
+      <nav class="foot-buttons__group" aria-label={footer.more[lang]}>
+        <a class="btn foot-btn" href="/devops/">{footer.devops[lang]}<span class="key" aria-hidden="true">→</span></a>
+        <a class="btn foot-btn" href="/photo/">{footer.photo[lang]}<span class="key" aria-hidden="true">→</span></a>
+      </nav>
+      <div class="foot-buttons__group">
+        <a class="btn foot-btn" href={googleProfile} target="_blank" rel="noopener">{footer.google[lang]}<span class="key" aria-hidden="true">↗</span></a>
+        <a class="btn foot-btn" href={`https://wa.me/${siteMetadata.phone.slice(1)}`} target="_blank" rel="noopener">{footer.whatsapp[lang]}<span class="key" aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <nav class="foot-links" aria-label={lang === "en" ? "Website" : "Site"}>
+        <a href={href("#work")}>{nav.work[lang]}</a>
+        <a href={casesHref}>{nav.cases[lang]}</a>
+        <a href={href("#pricing")}>{nav.pricing[lang]}</a>
+        <a href={guidePath(lang)}>{webdevGuide.short[lang]}</a>
+        <a href={href("#process")}>{nav.process[lang]}</a>
+        <a href={href("#about")}>{nav.about[lang]}</a>
+        <a href={href("#contact")}>{nav.contact[lang]}</a>
+      </nav>
+      <div class="foot-links foot-other">
+        <a href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>
+        <a href={lang === "en" ? "/webdev/" : "/webdev/en/"}>{lang === "en" ? "Română" : "English"}</a>
+      </div>
+      <nav class="foot-social" aria-label="Social">
+        <a href="https://www.linkedin.com/in/radu-circei/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h20v20H2z"/><path fill="#000" d="M5 9h3v10H5zm5 0h3v1c2-2 6-2 6 3v6h-3v-5c0-3-3-3-3 0v5h-3z"/><circle cx="6.5" cy="6" r="1.6" fill="#000"/></svg></a>
+        <a href="https://github.com/raduhhr" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.4-1.23.72-1.51-2.5-.29-5.12-1.25-5.12-5.54 0-1.23.44-2.24 1.16-3.03-.12-.29-.51-1.43.11-2.97 0 0 .94-.3 3.08 1.16a10.68 10.68 0 0 1 5.6 0c2.14-1.45 3.08-1.16 3.08-1.16.61 1.54.23 2.68.11 2.97.72.79 1.16 1.8 1.16 3.03 0 4.3-2.63 5.25-5.14 5.53.41.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"/></svg></a>
+      </nav>
+      <p class="foot-copy">© {new Date().getFullYear()} Radu Circei.<br />{footer.rights[lang]}</p>
+    </div>
+  </div>
+  <div class="footer-field" aria-hidden="true"><canvas class="footer-pixels" data-webdev-pixels="noise" width="1440" height="640"></canvas></div>
+</footer>

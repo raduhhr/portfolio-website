@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Alin Rusu site</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:850px">
+  <header class="head">
+    <p class="kicker">alinrusu.xyz // cum rulează · noiembrie 2026</p>
+    <h1>Un Worker servește site-ul, primește cereri, urmărește playlisturile</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:960px">build + servire</p>
+  <div class="node abs" id="yt" style="left:56px;top:250px;width:260px;height:150px"><b>Playlisturi YouTube</b><ul><li>long form</li><li>short form</li><li>assistant editor</li></ul></div>
+  <div class="node abs" id="build" style="left:356px;top:250px;width:300px;height:150px"><b>Build</b><ul><li>sincronizează playlisturi + reels</li><li>favicon-uri, imagine de share</li><li>astro build → dist-production</li></ul></div>
+  <div class="node ink abs" id="worker" style="left:696px;top:250px;width:320px;height:150px"><b>site-alin Worker</b><ul><li>întâi fișierele statice</li><li>doar /api/* rulează cod</li><li>domeniul simplu redirecționează la www</li></ul></div>
+
+  <p class="col-label" style="left:1056px;width:488px">pagini</p>
+  <div class="host" id="routes" style="left:1056px;top:250px;width:488px;height:524px">
+    <p class="host-head"><b>www.alinrusu.xyz</b><span>indexat, sitemap</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>/ · grila de lucrări</li>
+      <li><i class="dot blue"></i>/lucrari/long-form</li>
+      <li><i class="dot blue"></i>/lucrari/short-form</li>
+      <li><i class="dot blue"></i>/lucrari/assistant-editor</li>
+      <li><i class="dot blue"></i>/despre</li>
+      <li><i class="dot blue"></i>/contact</li>
+      <li><i class="dot blue"></i>videoclipurile se încarcă de pe YouTube la click</li>
+    </ul>
+  </div>
+
+  <p class="col-label" style="left:356px;width:660px;top:432px">în fiecare oră</p>
+  <div class="node abs" id="hook" style="left:356px;top:464px;width:300px;height:120px"><b>Deploy hook</b><span>apelat doar când s-a schimbat un playlist</span></div>
+  <div class="node abs" id="check" style="left:696px;top:464px;width:320px;height:120px"><b>Verificare playlist</b><span>cron în același Worker; compară ID-urile video cu datele din build</span></div>
+
+  <p class="col-label" style="left:56px;width:960px;top:622px">contact</p>
+  <div class="node abs" id="visitor" style="left:56px;top:654px;width:260px;height:120px"><b>Vizitator</b><span>formular /contact, widget Turnstile</span></div>
+  <div class="node abs" id="api" style="left:356px;top:654px;width:300px;height:120px"><b>/api/contact</b><ul><li>Siteverify: host + acțiune</li><li>3 trimiteri pe minut</li></ul></div>
+  <div class="node abs" id="inbox" style="left:696px;top:654px;width:320px;height:120px"><b>Inboxul lui Alin</b><span>send_email de la forms@alinrusu.xyz, un singur destinatar verificat</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw coral"></i>build + deploy</span>
+    <span><i class="sw yellow"></i>date din playlisturi</span>
+    <span><i class="sw blue"></i>trafic de vizitatori</span>
+    <span class="right">sursa: repo-ul site-alin, wrangler.production.jsonc</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "yellow", pts: ["@yt:r", "@build:l"] },
+  { c: "coral", pts: ["@build:r", "@worker:l"] },
+  { c: "blue", pts: ["@worker:r", "@routes:l+-187"] },
+  { c: "coral", pts: ["@worker:b", "@check:t"], label: ["cron"], vlabel: true },
+  { c: "coral", pts: ["@check:l", "@hook:r"] },
+  { c: "coral", pts: ["@hook:t", "@build:b"] },
+  { c: "yellow", pts: ["@yt:b", ["y", 604], ["x", "@check:b"], "@check:b"], dash: true, label: ["youtube data api"], vlabel: true },
+  { c: "blue", pts: ["@visitor:r", "@api:l"] },
+  { c: "blue", pts: ["@api:r", "@inbox:l"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

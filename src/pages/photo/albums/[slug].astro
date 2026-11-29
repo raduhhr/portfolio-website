@@ -1,0 +1,130 @@
+---
+import { getAdjacentPhotoAlbums, sortPhotoAlbums } from "../../../lib/photoAlbums";
+import { pickShowcaseImages } from "../../../lib/photo";
+import { getPhotoAlbums } from "../../../lib/photoContent";
+import type { PhotoAlbum } from "../../../lib/photoTypes";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { siteMetadata, socialPreview } from "../../../data/seo";
+import "../../../styles/photo.css";
+import PhotoAlbumHero from "../../../components/photo/PhotoAlbumHero.astro";
+import PhotoAlbumBody from "../../../components/photo/PhotoAlbumBody.astro";
+import PhotoAlbumFrames from "../../../components/photo/PhotoAlbumFrames.astro";
+import PhotoAlbumOutro from "../../../components/photo/PhotoAlbumOutro.astro";
+import PhotoEntrance from "../../../components/photo/PhotoEntrance.astro";
+import PhotoLightbox from "../../../components/photo/PhotoLightbox.astro";
+
+interface Props {
+  album: PhotoAlbum;
+}
+
+export async function getStaticPaths() {
+  const albums = await getPhotoAlbums();
+
+  return albums.map((album) => ({
+    params: { slug: album.slug },
+    props: { album }
+  }));
+}
+
+const { album } = Astro.props as Props;
+const orderedAlbums = sortPhotoAlbums(await getPhotoAlbums());
+const { previous: previousAlbum, next: nextAlbum } = getAdjacentPhotoAlbums(orderedAlbums, album.slug);
+const images = album.images;
+const frameCount = images.length || album.data.frameCount;
+const heroFrames =
+  (
+    album.data.albumHeroFrames
+      ?.map((name) => images.find((image) => image.name === name))
+      .filter(Boolean) as typeof images | undefined
+  ) ?? pickShowcaseImages(images, 3);
+const hasSpecificLocation = album.data.location.trim().toLowerCase() !== "various";
+const albumContext = hasSpecificLocation ? `${album.data.location} / ${album.data.year}` : `${album.data.year}`;
+const openerFrame = album.data.albumOpenerPhoto
+  ? images.find((image) => image.name === album.data.albumOpenerPhoto) ?? images[0]
+  : images[0];
+const leadFrames = images.slice(1, 3);
+const remainingFrames = images.slice(3);
+const socialImage = socialPreview.photoImage;
+const socialImageAlt = `Radu Circei photo preview for the ${album.data.title} album in a dark editorial layout.`;
+const baseUrl = Astro.site ?? new URL(siteMetadata.siteUrl);
+const photoHomeUrl = new URL("/photo/", baseUrl).toString();
+const albumUrl = new URL(`/photo/albums/${album.slug}/`, baseUrl).toString();
+const resolvedSocialImage = socialImage ? new URL(socialImage, baseUrl).toString() : undefined;
+const structuredData = [
+  {
+    "@type": "CollectionPage",
+    name: `${album.data.title} photo album`,
+    url: albumUrl,
+    description: album.data.summary,
+    ...(resolvedSocialImage ? { image: resolvedSocialImage } : {}),
+    isPartOf: {
+      "@type": "CollectionPage",
+      name: "Radu Circei | Photography Albums",
+      url: photoHomeUrl
+    },
+    about: {
+      "@id": `${siteMetadata.siteUrl}/#person`
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: frameCount
+    }
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: `${siteMetadata.siteUrl}/`
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Photo",
+        item: photoHomeUrl
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: album.data.title,
+        item: albumUrl
+      }
+    ]
+  }
+];
+---
+
+<BaseLayout
+  title={`Radu Circei | ${album.data.title} Photography Album`}
+  description={album.data.summary}
+  socialImage={socialImage}
+  socialImageAlt={socialImageAlt}
+  socialImageWidth={socialPreview.width}
+  socialImageHeight={socialPreview.height}
+  structuredData={structuredData}
+  theme="photo"
+  current="photo"
+  headerBrandHref="/photo/"
+  headerBrandCopy="radu / photo"
+  headerBrandMark="photo-aperture"
+  headerNavItems={[
+    { href: "/photo/", label: "home" },
+    { href: "#frames", label: "frames", active: true }
+  ]}
+>
+  <PhotoAlbumHero album={album} albumContext={albumContext} frameCount={frameCount} heroFrames={heroFrames} />
+  <PhotoAlbumBody album={album} />
+  <PhotoAlbumFrames
+    album={album}
+    frameCount={frameCount}
+    allFrames={images}
+    openerFrame={openerFrame}
+    leadFrames={leadFrames}
+    remainingFrames={remainingFrames}
+  />
+  <PhotoAlbumOutro previousAlbum={previousAlbum} nextAlbum={nextAlbum} />
+  <PhotoLightbox albumTitle={album.data.title} />
+  <PhotoEntrance />
+</BaseLayout>

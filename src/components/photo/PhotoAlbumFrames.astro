@@ -1,0 +1,137 @@
+---
+import type { AlbumImage, PhotoAlbum } from "../../lib/photoTypes";
+import { getPhotoCrop } from "../../lib/photoCrops";
+
+interface Props {
+  album: PhotoAlbum;
+  frameCount: number;
+  allFrames: AlbumImage[];
+  openerFrame?: AlbumImage;
+  leadFrames: AlbumImage[];
+  remainingFrames: AlbumImage[];
+}
+
+const { album, frameCount, allFrames, openerFrame, leadFrames, remainingFrames } = Astro.props as Props;
+const fallbackFrames = [openerFrame, ...leadFrames, ...remainingFrames].filter((image): image is AlbumImage => Boolean(image));
+const frames = allFrames.length > 0 ? allFrames : fallbackFrames;
+const hasImages = frames.length > 0;
+const frameIndexByName = new Map(frames.map((image, index) => [image.name, index + 1]));
+const galleryFrames = openerFrame ? frames.filter((image) => image.name !== openerFrame.name) : frames;
+const openerCompanionFrames = openerFrame ? galleryFrames.slice(0, 2) : [];
+const regularGalleryFrames = openerFrame ? galleryFrames.slice(openerCompanionFrames.length) : galleryFrames;
+
+function getFrameIndex(image: AlbumImage) {
+  return frameIndexByName.get(image.name) ?? 1;
+}
+
+function getCropStyle(image: AlbumImage) {
+  const crop = image.crop ?? getPhotoCrop(album.slug, image.name);
+
+  return crop ? `--photo-crop:${crop};` : undefined;
+}
+
+function getFrameAlt(image: AlbumImage) {
+  return image.alt ?? `${album.data.title}, frame ${getFrameIndex(image)}`;
+}
+---
+
+{
+  hasImages ? (
+    <section class="photo-frames" id="frames">
+      <div class="container">
+        <div class="photo-frames__head">
+          <div>
+            <h2 class="photo-frames__title">{frameCount}{" "}<span>frames</span></h2>
+          </div>
+
+          <p class="photo-frames__hint">Click to open full size</p>
+        </div>
+
+        {
+          openerFrame ? (
+            <div class="photo-frame-cluster">
+              <a
+                class="photo-frame photo-frame--feature"
+                href={openerFrame.src}
+                data-photo-lightbox-trigger
+                style={getCropStyle(openerFrame)}
+              >
+                <span class="photo-frame__index">{String(getFrameIndex(openerFrame)).padStart(2, "0")}</span>
+                <img
+                  src={openerFrame.src}
+                  alt={getFrameAlt(openerFrame)}
+                  width={openerFrame.width}
+                  height={openerFrame.height}
+                  loading="eager"
+                  decoding="async"
+                />
+              </a>
+
+              {
+                openerCompanionFrames.length > 0 ? (
+                  <div class="photo-frame-cluster__side">
+                    {
+                      openerCompanionFrames.map((image, index) => (
+                        <a
+                          class="photo-frame photo-frame--companion"
+                          href={image.src}
+                          data-photo-lightbox-trigger
+                          style={getCropStyle(image)}
+                        >
+                          <span class="photo-frame__index">{String(getFrameIndex(image)).padStart(2, "0")}</span>
+                          <img
+                            src={image.src}
+                            alt={getFrameAlt(image)}
+                            width={image.width}
+                            height={image.height}
+                            loading={index === 0 ? "eager" : "lazy"}
+                            decoding="async"
+                          />
+                        </a>
+                      ))
+                    }
+                  </div>
+                ) : null
+              }
+            </div>
+          ) : null
+        }
+
+        <div class="photo-gallery">
+          {
+            regularGalleryFrames.map((image, index) => (
+              <a
+                class="photo-frame"
+                href={image.src}
+                data-photo-lightbox-trigger
+                style={getCropStyle(image)}
+              >
+                <span class="photo-frame__index">{String(getFrameIndex(image)).padStart(2, "0")}</span>
+                <img
+                  src={image.src}
+                  alt={getFrameAlt(image)}
+                  width={image.width}
+                  height={image.height}
+                  loading={index < 6 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  ) : (
+    <section class="photo-frames photo-album-frames--empty" id="frames">
+      <div class="container">
+        <div class="photo-frames__head">
+          <div>
+            <h2 class="photo-frames__title">Album <span>pending</span></h2>
+          </div>
+
+          <p class="photo-frames__hint">This album page is ready for the image set</p>
+        </div>
+      </div>
+    </section>
+  )
+}

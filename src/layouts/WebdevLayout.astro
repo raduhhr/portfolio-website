@@ -1,0 +1,228 @@
+---
+import "../styles/webdev.css";
+import { inferImageMimeType, personSchema, siteMetadata, socialPreview } from "../data/seo";
+import { htmlSignature } from "../lib/htmlSignature";
+import { caseIndexPath, webdevCaseCopy, webdevCases } from "../data/webdevCases";
+import { guidePath, webdevGuide } from "../data/webdevGuide";
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: "ro" | "en";
+  locale?: "ro_RO" | "en_US";
+  alternateLocale?: "ro_RO" | "en_US";
+  includeAlternates?: boolean;
+  alternateRoPath?: string;
+  alternateEnPath?: string;
+}
+
+const {
+  title,
+  description,
+  lang = "ro",
+  locale = "ro_RO",
+  alternateLocale = "en_US",
+  includeAlternates = true,
+  alternateRoPath = "/webdev/",
+  alternateEnPath = "/webdev/en/"
+} = Astro.props as Props;
+const baseUrl = Astro.site ?? new URL(siteMetadata.siteUrl);
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+const roUrl = new URL(alternateRoPath, baseUrl).toString();
+const enUrl = new URL(alternateEnPath, baseUrl).toString();
+const socialImagePath = lang === "en" ? socialPreview.webdevEnglishImage : socialPreview.webdevImage;
+const socialImageUrl = new URL(socialImagePath, baseUrl).toString();
+const socialImageType = inferImageMimeType(socialImagePath);
+const socialImageAlt =
+  lang === "en" ? "Your business. Your website. Radu Circei." : "Afacerea ta. Site-ul tău. Radu Circei.";
+const homePath = lang === "en" ? "/webdev/en/" : "/webdev/";
+const casesPath = caseIndexPath(lang);
+const currentCase = webdevCases.find((study) => Astro.url.pathname.startsWith(`${casesPath}${study.slug}/`));
+const breadcrumbs = Astro.url.pathname.startsWith(casesPath)
+  ? [
+      { name: "Webdev", path: homePath },
+      { name: webdevCaseCopy.indexTitle[lang], path: casesPath },
+      ...(currentCase ? [{ name: currentCase.client.name, path: Astro.url.pathname }] : [])
+    ]
+  : Astro.url.pathname === guidePath(lang)
+    ? [
+        { name: "Webdev", path: homePath },
+        { name: webdevGuide.short[lang], path: guidePath(lang) }
+      ]
+    : [];
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteMetadata.siteUrl}/#website`,
+      name: siteMetadata.name,
+      url: `${siteMetadata.siteUrl}/`
+    },
+    personSchema,
+    {
+      "@type": "ProfessionalService",
+      "@id": `${siteMetadata.siteUrl}/webdev/#business`,
+      name: "Radu Circei",
+      url: roUrl,
+      image: socialImageUrl,
+      logo: `${siteMetadata.siteUrl}/rc-icon-512.png`,
+      founder: {
+        "@id": `${siteMetadata.siteUrl}/#person`
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Cluj-Napoca",
+        addressRegion: "Cluj",
+        addressCountry: "RO"
+      },
+      areaServed: [
+        { "@type": "City", name: "Cluj-Napoca" },
+        { "@type": "Country", name: "Romania" }
+      ],
+      telephone: siteMetadata.phone,
+      hasMap: "https://www.google.com/maps/place/?q=place_id:ChIJofAG2jw3yaQR6sdVLSWUEN4",
+      priceRange: "€600+",
+      knowsLanguage: ["ro", "en"],
+      sameAs: siteMetadata.sameAs
+    },
+    {
+      "@type": "Service",
+      name: lang === "en" ? "Website design and development" : "Creare site web",
+      serviceType: "Small business website design and development",
+      provider: {
+        "@id": `${siteMetadata.siteUrl}/webdev/#business`
+      },
+      areaServed: [
+        { "@type": "City", name: "Cluj-Napoca" },
+        { "@type": "Country", name: "Romania" }
+      ],
+      url: canonicalUrl,
+      description
+    },
+    {
+      "@type": "WebPage",
+      name: title,
+      url: canonicalUrl,
+      description,
+      image: socialImageUrl,
+      primaryImageOfPage: socialImageUrl,
+      isPartOf: {
+        "@id": `${siteMetadata.siteUrl}/#website`
+      },
+      about: {
+        "@id": `${siteMetadata.siteUrl}/#person`
+      }
+    },
+    ...(breadcrumbs.length
+      ? [
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: breadcrumbs.map((crumb, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: crumb.name,
+              item: new URL(crumb.path, baseUrl).toString()
+            }))
+          }
+        ]
+      : [])
+  ]
+};
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light" data-theme-mode="default" data-section-theme="webdev">
+  <Fragment set:html={htmlSignature} />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="author" content={siteMetadata.author} />
+    <meta name="application-name" content={siteMetadata.name} />
+    <meta name="apple-mobile-web-app-title" content={siteMetadata.name} />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EEEEEE" data-webdev-theme-color="light" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E0E0E" data-webdev-theme-color="dark" />
+    <title>{title}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    {includeAlternates ? <link rel="alternate" hreflang="ro" href={roUrl} /> : null}
+    {includeAlternates ? <link rel="alternate" hreflang="en" href={enUrl} /> : null}
+    {includeAlternates ? <link rel="alternate" hreflang="x-default" href={roUrl} /> : null}
+    <link rel="manifest" href="/rc.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/rc-icon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/rc-icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/rc-icon-192.png" />
+    <link rel="apple-touch-icon" href="/rc-icon-180.png" />
+    {siteMetadata.sameAs.map((profileUrl) => <link rel="me" href={profileUrl} />)}
+    <link rel="image_src" href={socialImageUrl} />
+    <meta name="thumbnail" content={socialImageUrl} />
+    <meta itemprop="image" content={socialImageUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteMetadata.name} />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:locale:alternate" content={alternateLocale} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:url" content={socialImageUrl} />
+    <meta property="og:image:secure_url" content={socialImageUrl} />
+    {socialImageType ? <meta property="og:image:type" content={socialImageType} /> : null}
+    <meta property="og:image:width" content={String(socialPreview.width)} />
+    <meta property="og:image:height" content={String(socialPreview.height)} />
+    <meta property="og:image:alt" content={socialImageAlt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:src" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
+
+    <link rel="preload" href="/webdev/reference/neue-bit-bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/webdev/reference/neue-montreal-mono-book.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script is:inline>
+      (() => {
+        const lightColor = "#EEEEEE";
+        const darkColor = "#0E0E0E";
+        const html = document.documentElement;
+
+        function applyThemeColor(theme) {
+          document.querySelectorAll("[data-webdev-theme-color]").forEach((meta) => {
+            const color = theme === "dark" ? darkColor : lightColor;
+            meta.setAttribute("content", color);
+          });
+        }
+
+        try {
+          const saved = window.localStorage.getItem("webdev-theme");
+          if (saved === "dark" || saved === "light") {
+            html.setAttribute("data-theme", saved);
+            html.setAttribute("data-theme-mode", saved);
+            html.style.colorScheme = saved;
+            applyThemeColor(saved);
+            return;
+          }
+        } catch {}
+
+        const theme = "light";
+        html.setAttribute("data-theme", theme);
+        html.setAttribute("data-theme-mode", "default");
+        html.style.colorScheme = theme;
+        applyThemeColor(theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#top">{lang === "en" ? "Skip to content" : "Sari la conținut"}</a>
+    <slot />
+    <script is:inline src="/webdev/site-v4.js"></script>
+    <script src="../scripts/webdev/graphics.js"></script>
+  </body>
+</html>

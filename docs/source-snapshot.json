@@ -1,0 +1,23 @@
+{
+  "snapshot_date": "2026-11-29",
+  "source_revision": "b5936e1c90bc5a362bf898bf9355f3ea22ef2467",
+  "working_tree_changes_included": true,
+  "excluded_categories": [
+    "environment files and credentials",
+    "browser and agent state",
+    "generated output and dependency directories",
+    "ZIP archives",
+    "private operations documentation"
+  ],
+  "sanitization": [
+    "unbound Sanity project and deployment identity",
+    "example contact Worker endpoint and Turnstile test key",
+    "local photo fallback",
+    "deployment workflow example outside automatic workflow directory"
+  ],
+  "verification": {
+    "install": "npm ci --ignore-scripts",
+    "build": "21 static pages built with local photo content",
+    "credential_scan": "Gitleaks 8.30.1"
+  }
+}

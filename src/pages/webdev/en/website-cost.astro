@@ -1,0 +1,29 @@
+---
+import WebdevFooter from "../../../components/webdev/WebdevFooter.astro";
+import WebdevGuide from "../../../components/webdev/WebdevGuide.astro";
+import WebdevNav from "../../../components/webdev/WebdevNav.astro";
+import WebdevRail from "../../../components/webdev/WebdevRail.astro";
+import WebdevLayout from "../../../layouts/WebdevLayout.astro";
+import { guidePath, webdevGuide } from "../../../data/webdevGuide";
+---
+
+<WebdevLayout
+  title={webdevGuide.metaTitle.en}
+  description={webdevGuide.description.en}
+  lang="en"
+  locale="en_US"
+  alternateLocale="ro_RO"
+  alternateRoPath={guidePath("ro")}
+  alternateEnPath={guidePath("en")}
+>
+  <WebdevNav baseHref="/webdev/en/" lang="en" roHref={guidePath("ro")} enHref={guidePath("en")} />
+  <div class="page-window" id="page-window" tabindex="0" role="region" aria-label="Webdev">
+    <div class="page-content">
+      <main id="top">
+        <WebdevGuide lang="en" />
+      </main>
+      <WebdevFooter baseHref="/webdev/en/" lang="en" />
+    </div>
+    <WebdevRail lang="en" />
+  </div>
+</WebdevLayout>

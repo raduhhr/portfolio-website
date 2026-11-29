@@ -1,0 +1,111 @@
+---
+import { webdevHome, webdevPackages, type WebdevLang } from "../../data/webdevCopy";
+import { caseIndexPath, casePath, webdevCaseCopy, webdevCases } from "../../data/webdevCases";
+
+interface Props {
+  slug: string;
+  lang?: WebdevLang;
+}
+
+const { slug, lang = "ro" } = Astro.props as Props;
+const index = webdevCases.findIndex((item) => item.slug === slug);
+const study = webdevCases[index];
+const next = webdevCases[(index + 1) % webdevCases.length];
+const { client } = study;
+const tier = webdevPackages.find((plan) => plan.id === client.tier)!;
+const nameLines = client.name === "Show For Everyone" ? ["Show For", "Everyone"] : [client.name];
+const copy = webdevCaseCopy;
+const home = lang === "en" ? "/webdev/en/" : "/webdev/";
+---
+
+<section class="hero client case" aria-labelledby="case-title">
+  <div class="wrap">
+    <p class="section-label"><span aria-hidden="true">{index + 1}/3</span>{copy.label[lang]} · {client.trade[lang]}<a class={`key key--${tier.color}`} href={`${home}#pricing`}>{tier.short[lang]}</a></p>
+    <h1 id="case-title" class="client-name">{nameLines.map((line, i) => <Fragment>{i ? " " : ""}<span data-scramble>{line}</span></Fragment>)}</h1>
+    <div class="hero-bottom client-bottom">
+      <div class="project-window client-window">
+        <div class="window-bar"><span class="window-box" aria-hidden="true">×</span><span><b>{client.host}</b></span><span class="window-box" aria-hidden="true">↗</span></div>
+        <a class="hero-preview client-preview" href={client.href} target="_blank" rel="noopener">
+          <img src={client.gallery[0].src} alt={client.gallery[0].alt[lang]} width="1800" height="1407" decoding="async" />
+        </a>
+      </div>
+      <div class="hero-copy client-copy">
+        <p class="hero-promise">{client.statement[lang]}</p>
+        <dl class="case-facts">{study.facts.map((fact) => <div><dt>{fact.term[lang]}</dt><dd>{fact.value[lang]}</dd></div>)}</dl>
+        {"quote" in client && <blockquote class="client-details"><p>“{client.quote[lang]}”</p><cite>{webdevHome.work.quoteBy[lang]}</cite></blockquote>}
+        {study.review && <blockquote class="client-details"><p>“{study.review.text[lang]}”</p><cite>{study.review.by[lang]}</cite></blockquote>}
+        <p class="case-stack"><span>{copy.stack[lang]}</span> {study.stack.join(" · ")}</p>
+        <div class="client-actions">
+          <a href={client.href} target="_blank" rel="noopener">{copy.live[lang]}<span aria-hidden="true">↗</span></a>
+          <a href={`${home}#contact`}>{copy.similar[lang]}<span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="case-detail">
+  <div class="wrap">
+    <section class="guide-part">
+      <h2>{copy.built[lang]}</h2>
+      <ul class="guide-list">{study.built[lang].map((item) => <li>{item}</li>)}</ul>
+    </section>
+    <section class="guide-part">
+      <h2>{study.flow.title[lang]}</h2>
+      <div>
+        {study.flow.note && <p class="guide-text">{study.flow.note[lang]}</p>}
+        <ol class="case-steps">{study.flow.steps[lang].map((step) => <li>{step}</li>)}</ol>
+      </div>
+    </section>
+    {study.diagram && (
+      <section class="guide-part case-diagram">
+        <h2>{copy.diagram[lang]}</h2>
+        <p class="guide-text">{study.diagram.body[lang]}</p>
+        <figure>
+          <a href={study.diagram.light[lang]} class="case-diagram__light" target="_blank" rel="noopener"><img src={study.diagram.light[lang]} alt={study.diagram.alt[lang]} width={study.diagram.width} height={study.diagram.height} loading="lazy" decoding="async" /></a>
+          <a href={study.diagram.dark[lang]} class="case-diagram__dark" target="_blank" rel="noopener"><img src={study.diagram.dark[lang]} alt={study.diagram.alt[lang]} width={study.diagram.width} height={study.diagram.height} loading="lazy" decoding="async" /></a>
+          <figcaption>{copy.diagramCaption[lang]}</figcaption>
+        </figure>
+      </section>
+    )}
+    {study.handover && (
+      <section class="guide-part">
+        <h2>{study.handover.title[lang]}</h2>
+        <div>
+          <ul class="guide-list">{study.handover.items[lang].map((item) => <li>{item}</li>)}</ul>
+          {study.handover.images && (
+            <div class="case-panels">
+              {study.handover.images.map((image) => (
+                <figure style={`flex:${(image.width / image.height).toFixed(3)}`}>
+                  <img src={image.src} alt={image.alt[lang]} width={image.width} height={image.height} loading="lazy" decoding="async" />
+                  <figcaption>{image.caption[lang]}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+  </div>
+</div>
+
+<section class="case-shots" aria-label={client.name}>
+  <div class="wrap case-shots__grid">
+    {study.shots.map((shot) => (
+      <figure>
+        <div class="project-window">
+          <div class="window-bar" aria-hidden="true"><span class="window-box">×</span><span><b>{client.host}</b></span><span class="window-box window-box--copy"></span></div>
+          <img src={shot.src} alt={shot.alt[lang]} width="1800" height="1407" loading="lazy" decoding="async" />
+        </div>
+        <figcaption>{shot.caption[lang]}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<nav class="case-next" aria-label={copy.indexTitle[lang]}>
+  <div class="wrap case-next__row">
+    <a href={caseIndexPath(lang)}>{copy.all[lang]}</a>
+    <a href={casePath(next.slug, lang)}>{copy.next[lang]}: {next.client.name}<span aria-hidden="true">→</span></a>
+  </div>
+</nav>

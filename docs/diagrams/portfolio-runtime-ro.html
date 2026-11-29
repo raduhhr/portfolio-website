@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Portfolio runtime</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:780px">
+  <header class="head">
+    <p class="kicker">raduhhr.xyz // cum rulează · noiembrie 2026</p>
+    <h1>Pagini statice pe VPS-ul edge, formularul pe un Worker</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:1000px">pagini</p>
+  <div class="node abs" id="visitors" style="left:56px;top:250px;width:220px;height:110px"><b>Vizitatori</b><span>browser</span></div>
+  <div class="node abs" id="cf" style="left:316px;top:250px;width:300px;height:110px"><b>Cloudflare</b><span>DNS, proxy, TLS la margine</span></div>
+  <div class="node abs" id="nginx" style="left:656px;top:250px;width:400px;height:110px"><b>nginx · Hetzner edge</b><span>un vhost, TLS certbot, cache de 7 zile pe fișierele publice</span></div>
+
+  <p class="col-label" style="left:1096px;width:448px">rute astro</p>
+  <div class="host" id="routes" style="left:1096px;top:250px;width:448px;height:440px">
+    <p class="host-head"><b>Astro dist</b><span>static, fără runtime pe server</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>/ · pagina de start</li>
+      <li><i class="dot blue"></i>/devops · proiecte + contact, EN + /ro</li>
+      <li><i class="dot blue"></i>/webdev · clienți din Cluj, RO + /en</li>
+      <li><i class="dot blue"></i>studii de caz, ghid de prețuri</li>
+      <li><i class="dot blue"></i>/photo · albume</li>
+      <li><i class="dot blue"></i>sitemap, breadcrumbs, schema locală</li>
+    </ul>
+  </div>
+
+  <p class="col-label" style="left:316px;width:740px;top:400px">formular de contact · /devops și /webdev</p>
+  <div class="node abs" id="form" style="left:56px;top:432px;width:220px;height:110px"><b>Formular</b><span>trimite la Worker, niciodată la VPS</span></div>
+  <div class="node ink abs" id="worker" style="left:316px;top:432px;width:300px;height:200px"><b>cf-form-worker</b>
+    <ul><li>listă de origini permise</li><li>Turnstile siteverify, cu host verificat</li><li>limită de rată în KV: 5 pe oră pe IP</li><li>trimite prin AWS SES</li></ul>
+  </div>
+  <div class="node abs" id="inbox" style="left:656px;top:432px;width:400px;height:110px"><b>Inbox</b><span>un mesaj pentru fiecare formular acceptat</span></div>
+  <div class="node abs" id="photo" style="left:656px;top:580px;width:400px;height:110px"><b>Photo Admin · Sanity</b><span>albume, descrieri, decupaje; o publicare reconstruiește site-ul</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw blue"></i>trafic de vizitatori</span>
+    <span><i class="sw yellow"></i>conținut</span>
+    <span class="right">sursa: repo-ul portfolio, cf-form-worker</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "blue", pts: ["@visitors:r", "@cf:l"] },
+  { c: "blue", pts: ["@cf:r", "@nginx:l"] },
+  { c: "blue", pts: ["@nginx:r", ["x", 1076], ["y", "@routes:l"], "@routes:l"] },
+  { c: "blue", pts: ["@visitors:b", "@form:t"] },
+  { c: "blue", pts: ["@form:r", "@worker:l+-45"] },
+  { c: "blue", pts: ["@worker:r+-45", "@inbox:l"] },
+  { c: "yellow", pts: ["@photo:r", ["x", 1076], ["y", "@routes:l+165"], "@routes:l+165"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

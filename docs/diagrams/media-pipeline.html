@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Media pipeline</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:820px">
+  <header class="head">
+    <p class="kicker">media pipeline // from a like to my phone</p>
+    <h1>Like a song on YouTube, and it plays offline on my phone</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:220px">source</p>
+  <p class="col-label" style="left:332px;width:300px">tresor admin</p>
+  <p class="col-label" style="left:690px;width:290px">tresor worker</p>
+  <p class="col-label" style="left:1040px;width:220px">reach</p>
+  <p class="col-label" style="left:1316px;width:228px">phone</p>
+
+  <div class="node abs" id="yt" style="left:56px;top:300px;width:220px;height:124px"><b>YouTube</b><span>I press like · it lands in my private Liked playlist</span></div>
+
+  <div class="host" id="admin" style="left:332px;top:256px;width:300px;height:290px">
+    <p class="host-head"><b>Ingest</b><span>every hour</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>reads the playlist with a cookie file kept out of Git</li>
+      <li><i class="dot blue"></i>yt-dlp: best audio, tags, artwork</li>
+      <li><i class="dot blue"></i>an archive file skips what is already in</li>
+      <li><i class="dot blue"></i>keeps the playlist order</li>
+      <li><i class="dot yellow"></i>refreshes Jellyfin after a run</li>
+    </ul>
+  </div>
+
+  <div class="host" id="worker" style="left:690px;top:256px;width:290px;height:290px">
+    <p class="host-head"><b>Media</b><span>8 TB disk</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>one music library on disk</li>
+      <li><i class="dot blue"></i>Navidrome: music streaming</li>
+      <li><i class="dot blue"></i>Jellyfin: music, films, TV</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="lan" style="left:1040px;top:276px;width:220px;height:104px"><b>Home LAN</b><span>straight to the worker</span></div>
+  <div class="node abs" id="edge" style="left:1040px;top:420px;width:220px;height:104px"><b>music.raduhhr.xyz</b><span>edge VPS, WireGuard home</span></div>
+
+  <div class="node abs" id="phone" style="left:1316px;top:330px;width:228px;height:140px"><b>iPhone</b><span>Navidrome app keeps an offline copy · no SD card, no iCloud, no signal needed</span></div>
+
+  <p class="col-label" style="left:56px;width:1488px;top:600px">cleanup</p>
+  <div class="node abs" id="unliked" style="left:332px;top:636px;width:648px;height:96px"><b>Unliked sync · every night</b><span>tracks I unlike leave the library for a quarantine I can restore from</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw blue"></i>music</span>
+    <span><i class="sw yellow"></i>upkeep</span>
+    <span><i class="sw coral"></i>cleanup</span>
+    <span class="right">the only manual step is the like · source: tresor yt-downloader role</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "blue", pts: ["@yt:r", "@admin:l+-39"] },
+  { c: "blue", pts: ["@admin:r+-39", "@worker:l+-39"] },
+  { c: "blue", pts: [["at", "@worker:r", "@lan:l"], "@lan:l"] },
+  { c: "blue", pts: [["at", "@worker:r", "@edge:l"], "@edge:l"] },
+  { c: "blue", pts: ["@lan:r", ["x", 1288], ["y", "@phone:l+-30"], "@phone:l+-30"] },
+  { c: "blue", pts: ["@edge:r", ["x", 1288], ["y", "@phone:l+30"], "@phone:l+30"] },
+  { c: "coral", dash: true, pts: ["@admin:b", "@unliked:t+-174"] },
+  { c: "coral", dash: true, pts: ["@unliked:t+179", "@worker:b"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

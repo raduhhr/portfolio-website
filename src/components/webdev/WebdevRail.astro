@@ -1,0 +1,14 @@
+---
+import { webdevHome, type WebdevLang } from "../../data/webdevCopy";
+interface Props { lang?: WebdevLang; }
+const { lang = "ro" } = Astro.props as Props;
+---
+<div class="rail-track">
+  <aside class="side-rail" aria-label={webdevHome.nav.contact[lang]}>
+    <div class="pixel-art"><div class="pixel-stage">
+      <img src="/webdev/art/rail-pattern.svg" width="176" height="176" alt="" />
+      <canvas data-rail-field width="176" height="176" aria-hidden="true"></canvas>
+    </div></div>
+    <div class="rail-note"><a href="#contact">{webdevHome.hero.rail[lang]}</a><button type="button" data-dismiss-note aria-label={webdevHome.hero.railClose[lang]}>×</button></div>
+  </aside>
+</div>

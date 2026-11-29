@@ -1,0 +1,27 @@
+---
+import type { PhotoAlbum } from "../../lib/photoTypes";
+
+interface Props {
+  album: PhotoAlbum;
+}
+
+const { album } = Astro.props as Props;
+---
+
+<section class="photo-album-body" id="story">
+  <div class="container photo-album-body__grid">
+    <article class="photo-album-note">
+      <p class="photo-album-note__label">Album note</p>
+      <Fragment set:html={album.contentHtml} />
+    </article>
+
+    <aside class="photo-album-meta" aria-label="Album palette">
+      <div class="photo-album-meta__block">
+        <p class="photo-album-meta__label">Palette</p>
+        <div class="photo-album-meta__palette" aria-label="Album color palette">
+          {album.data.palette.map((swatch) => <span style={`--swatch:${swatch}; background:${swatch};`} />)}
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

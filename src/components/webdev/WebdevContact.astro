@@ -1,0 +1,71 @@
+---
+import { siteMetadata } from "../../data/seo";
+import { webdevHome, type WebdevLang } from "../../data/webdevCopy";
+
+interface Props {
+  lang?: WebdevLang;
+}
+
+const { lang = "ro" } = Astro.props as Props;
+const contact = webdevHome.contact;
+const fallbackEmail = "contact@raduhhr.xyz";
+---
+
+<section class="contact" id="contact">
+  <div class="contact-grid">
+  <div class="contact-left">
+    <div class="contact-info">
+      <h2 data-scramble>{contact.title[lang]}</h2>
+      <p>{contact.body[lang]}</p>
+      <a class="btn contact-whatsapp" href={`https://wa.me/${siteMetadata.phone.slice(1)}`} target="_blank" rel="noopener">{contact.whatsapp[lang]}<span class="key" aria-hidden="true">↗</span></a>
+    </div>
+
+    <form class="form-card" id="contactForm" novalidate>
+      <div class="form-body">
+        <div class="field">
+          <label for="name">{contact.form.name[lang]}</label>
+          <input type="text" id="name" name="name" placeholder={contact.form.namePlaceholder[lang]} maxlength="120" autocomplete="name" required />
+          <div id="nameError" class="field-error" aria-live="polite"></div>
+        </div>
+        <div class="field">
+          <label for="email">{contact.form.email[lang]}</label>
+          <input type="email" id="email" name="email" placeholder={contact.form.emailPlaceholder[lang]} maxlength="200" autocomplete="email" required />
+          <div id="emailError" class="field-error" aria-live="polite"></div>
+        </div>
+        <div class="field">
+          <label for="message"><span>{contact.form.message[lang]}</span><span class="count"><span id="charCount">0</span> / 2000</span></label>
+          <textarea id="message" name="message" placeholder={contact.form.messagePlaceholder[lang]} maxlength="2000" required></textarea>
+          <div id="messageError" class="field-error" aria-live="polite"></div>
+        </div>
+        <div class="turnstile-field">
+          <p class="turnstile-label" id="webdev-turnstile-label">{contact.form.turnstile[lang]}</p>
+          <div
+            class="cf-turnstile"
+            id="cf-turnstile"
+            data-sitekey="1x00000000000000000000AA"
+            data-size="compact"
+            aria-labelledby="webdev-turnstile-label"
+          ></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="sendBtn">{contact.form.send[lang]}</button>
+        <p class="form-note">{contact.form.note[lang]}</p>
+        <p class="form-note form-note--fallback">
+          {contact.form.fallback[lang]}
+          <a href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>
+        </p>
+        <p class="form-status" id="statusMessage" role="alert" aria-live="polite"></p>
+      </div>
+      <div class="form-success">
+        <h3>{contact.form.successTitle[lang]}</h3>
+        <p>{contact.form.successBody[lang]}</p>
+      </div>
+    </form>
+  </div>
+  <div class="contact-art" aria-hidden="true">
+    <div class="pixel-stage contact-pixel-stage">
+      <img src="/webdev/art/symbol-sail.svg" width="400" height="400" alt="" loading="lazy" />
+      <canvas data-webdev-pixels="contact" width="500" height="500"></canvas>
+    </div>
+  </div>
+  </div>
+</section>

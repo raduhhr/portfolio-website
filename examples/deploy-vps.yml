@@ -1,0 +1,169 @@
+name: Example static site deployment
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  repository_dispatch:
+    types:
+      - sanity-photo-publish
+
+concurrency:
+  group: deploy-example-static-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy static site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+    env:
+      VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+      VPS_SSH_PRIVATE_KEY_B64: ${{ secrets.VPS_SSH_PRIVATE_KEY_B64 }}
+      VPS_SSH_KEY_PASSPHRASE: ${{ secrets.VPS_SSH_KEY_PASSPHRASE }}
+      PROD_SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+      PROD_SSH_PRIVATE_KEY_B64: ${{ secrets.PROD_SSH_PRIVATE_KEY_B64 }}
+      PROD_SSH_KEY_PASSPHRASE: ${{ secrets.PROD_SSH_KEY_PASSPHRASE }}
+      VPS_DEPLOY_PATH: /var/www/example.com
+      VPS_DEPLOY_MODE: ${{ vars.VPS_DEPLOY_MODE || 'inplace' }}
+      PHOTO_CONTENT_SOURCE: ${{ vars.PHOTO_CONTENT_SOURCE || 'auto' }}
+      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
+      SANITY_API_VERSION: ${{ vars.SANITY_API_VERSION || '2026-06-29' }}
+      SANITY_USE_CDN: ${{ vars.SANITY_USE_CDN || 'true' }}
+      SANITY_READ_TOKEN: ${{ secrets.SANITY_READ_TOKEN }}
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
+
+      - name: Resolve VPS connection settings
+        id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          host="${{ vars.VPS_HOST }}"
+          user="${{ vars.VPS_USER }}"
+
+          if [[ -z "$host" ]]; then
+            host="${{ vars.PROD_HOST }}"
+          fi
+
+          if [[ -z "$user" ]]; then
+            user="${{ vars.PROD_USER }}"
+          fi
+
+          if [[ -z "$host" ]]; then
+            host="192.0.2.13"
+          fi
+
+          if [[ -z "$user" ]]; then
+            user="ansible"
+          fi
+
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+          echo "user=$user" >> "$GITHUB_OUTPUT"
+
+      - name: Configure deploy SSH key
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -m 700 -d "$HOME/.ssh"
+
+          key_b64="${VPS_SSH_PRIVATE_KEY_B64}"
+          key_plain="${VPS_SSH_PRIVATE_KEY}"
+          key_passphrase="${VPS_SSH_KEY_PASSPHRASE}"
+
+          if [[ -z "$key_b64" && -z "$key_plain" ]]; then
+            key_b64="${PROD_SSH_PRIVATE_KEY_B64}"
+            key_plain="${PROD_SSH_PRIVATE_KEY}"
+            key_passphrase="${PROD_SSH_KEY_PASSPHRASE}"
+          fi
+
+          if [[ -n "$key_b64" ]]; then
+            printf '%s' "$key_b64" | base64 -d > "$HOME/.ssh/raduhhr_vps_deploy"
+          elif [[ -n "$key_plain" ]]; then
+            printf '%s\n' "$key_plain" | tr -d '\r' > "$HOME/.ssh/raduhhr_vps_deploy"
+          else
+            echo "Missing deploy key secret. Set VPS_SSH_PRIVATE_KEY(_B64) or PROD_SSH_PRIVATE_KEY(_B64)." >&2
+            exit 1
+          fi
+
+          chmod 600 "$HOME/.ssh/raduhhr_vps_deploy"
+
+          if ! ssh-keygen -y -f "$HOME/.ssh/raduhhr_vps_deploy" > /dev/null 2>&1; then
+            if [[ -n "$key_passphrase" ]]; then
+              ssh-keygen -p -P "$key_passphrase" -N "" -f "$HOME/.ssh/raduhhr_vps_deploy" > /dev/null
+            fi
+          fi
+
+          if ! ssh-keygen -y -f "$HOME/.ssh/raduhhr_vps_deploy" > /dev/null 2>&1; then
+            echo "Deploy key is still encrypted or invalid. Set VPS_SSH_KEY_PASSPHRASE/PROD_SSH_KEY_PASSPHRASE or use an unencrypted deploy key." >&2
+            exit 1
+          fi
+
+      - name: Warm known_hosts for VPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh-keyscan -H "${{ steps.resolve.outputs.host }}" >> "$HOME/.ssh/known_hosts"
+
+      - name: Ensure target directory exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/raduhhr_vps_deploy" "${{ steps.resolve.outputs.user }}@${{ steps.resolve.outputs.host }}" \
+            "sudo mkdir -p '${VPS_DEPLOY_PATH}'"
+
+      - name: Deploy dist to VPS
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ssh_target="${{ steps.resolve.outputs.user }}@${{ steps.resolve.outputs.host }}"
+
+          if [[ "${VPS_DEPLOY_MODE}" == "atomic" ]]; then
+            release_id="$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_SHA::12}-${GITHUB_RUN_ATTEMPT}"
+            release_path="${VPS_DEPLOY_PATH}/releases/${release_id}"
+
+            ssh -i "$HOME/.ssh/raduhhr_vps_deploy" "$ssh_target" \
+              "sudo mkdir -p '${release_path}' '${VPS_DEPLOY_PATH}/releases'"
+
+            rsync -az --delete \
+              -e "ssh -i $HOME/.ssh/raduhhr_vps_deploy" \
+              --rsync-path="sudo rsync" \
+              dist/ \
+              "${ssh_target}:${release_path}/"
+
+            ssh -i "$HOME/.ssh/raduhhr_vps_deploy" "$ssh_target" \
+              "sudo ln -sfnT '${release_path}' '${VPS_DEPLOY_PATH}/current' && sudo find '${VPS_DEPLOY_PATH}/releases' -mindepth 1 -maxdepth 1 -type d | sort -r | tail -n +6 | xargs -r sudo rm -rf"
+            exit 0
+          fi
+
+          if [[ "${VPS_DEPLOY_MODE}" != "inplace" ]]; then
+            echo "Unsupported VPS_DEPLOY_MODE '${VPS_DEPLOY_MODE}'. Use 'inplace' or 'atomic'." >&2
+            exit 1
+          fi
+
+          rsync -az --delete \
+            -e "ssh -i $HOME/.ssh/raduhhr_vps_deploy" \
+            --rsync-path="sudo rsync" \
+            dist/ \
+            "${ssh_target}:${VPS_DEPLOY_PATH}/"

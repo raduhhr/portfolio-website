@@ -1,0 +1,194 @@
+---
+// Holly (tuxedo) and Molly (tabby), four pixels per cell, cycling slowly through three poses.
+// Based on PIXTA sprites supplied by the site owner, recolored. Confirm the license before deploying.
+const { kind } = Astro.props as { kind: "tuxedo" | "tabby" };
+
+const sprites = {
+  tuxedo: {
+    stretch: [
+      ".................OOO......",
+      "................OFFFO.....",
+      ".................OOFFO....",
+      "...................OFFO...",
+      "....................OFO...",
+      "....................OFFO..",
+      ".....................OFO..",
+      ".....................OFO..",
+      ".....................OFO..",
+      ".....................OFO..",
+      "..................OOOFFO..",
+      ".................OFFFFFFO.",
+      "................OFFFFFFFFO",
+      "................OFFFFFFFFO",
+      "...............OFFFFFFFFFO",
+      ".........O....OFFFFFFFFFFO",
+      "......O.OO..OOFFFFFFFFFFFO",
+      "......OOIOOOFFFFFFFFFFFFFO",
+      ".....OFFFFFFFFFFFFFFFFFFFO",
+      "....OWFEFFFFFFFFFFOFFFFFO.",
+      "....OWOOFFFFFFFFFFOFFFFWO.",
+      "....OWWWFFFFFFFFFO.OFFWWO.",
+      ".....OWWWFFFFFFFO...OWWO..",
+      ".OOOOOOOFFFFFFOO....OWWO..",
+      "OWWFFFFFFFFOOO.....OWWO...",
+      ".OOOOOOOOOO.........OO....",
+    ],
+    arch: [
+      ".....O....OOOO.........",
+      "..O.OO...OFFFFO........",
+      "..OOIO..OFFFFFFO.......",
+      ".OFFFFOOFFFFFFFFO..OOO.",
+      "OWFEFFOFFFFFFFFFFOOFFFO",
+      "OWOOFFFFFFFFFFFFFFFFFFO",
+      "OWWWWFFFFFFFFFFFFFFOOFO",
+      ".OWWWWFFFFFFFFFFFFFWOFO",
+      "..OOWWFFFFFFFFFFFFFWOFO",
+      "....OWFFFFFFFFFFFFFWOFO",
+      ".....FFFFFF.OFFFFF.OFFO",
+      ".....OFFFFO.OFFFFF.OFO.",
+      "......OFFFO.OFFFFO.OFFO",
+      "......OFFO...OFWO...OO.",
+      "......OFFO...OWWO......",
+      ".......OFO...OWWO......",
+      ".......OFO...OWO.......",
+      ".......OWO...OWO.......",
+      ".......OWO...OWO.......",
+      ".......OWO...OWO.......",
+      "........O.....O........",
+    ],
+    sit: [
+      "O.....O........",
+      "OO...OO........",
+      "OIOOOIO........",
+      "OFFWFFO........",
+      "OFEWEFO........",
+      "OWWWWWO........",
+      "OWWWWWFO.......",
+      ".OWWWFFFOOO....",
+      ".OWWWFFFFFFO...",
+      ".OWWWFFFFFFFO..",
+      "..OWWWFFFFFFO..",
+      "..OWWWFFFFFFFO.",
+      "...OWWFFFFFFFO.",
+      "...OFOFFOOOFFO.",
+      "...OFOFOFFFOFO.",
+      "...OFOFOFFFFFO.",
+      "...OWOWOFFFFFO.",
+      "...OOOOOOFFFFFO",
+      "..OFFFFFOOOOFFO",
+      ".OFFOOOFFFFFFO.",
+      "..OO...OOOOOO..",
+    ],
+  },
+  tabby: {
+    sit: [
+      "O.....O........",
+      "OO...OO........",
+      "OIOOOIO........",
+      "OBSBSBO........",
+      "OSeBeSO........",
+      "OSBBBSO........",
+      "OBBBBBSO.......",
+      ".OBBBBSBOOO....",
+      ".OSBSSBBSBSO...",
+      ".OBBBBBSBBSSO..",
+      "..OBBSSBBSBSO..",
+      "..OBBBBBSBBSSO.",
+      "...OBBBSBBSBBO.",
+      "...OSOSBOOOBSO.",
+      "...OBOBOBBBOBO.",
+      "...OSOSOSSSSSO.",
+      "...OBOBOBBBBBO.",
+      "...OOOOOOSSSSBO",
+      "..OBSBSBOOOOBSO",
+      ".OBSOOOSBSBSBO.",
+      "..OO...OOOOOO..",
+    ],
+    arch: [
+      ".....O....OOOO.........",
+      "..O.OO...OSSSSO........",
+      "..OOIO..OSSBSSSO.......",
+      ".OBSBBOOSBSBSBSSO..OOO.",
+      "OBSBBSOSSBSBSBSBSOOSBSO",
+      "OBeOSBSBSBSBSBSBBSBSBSO",
+      "OBBBBBSBSBSBSBSBBSBOOBO",
+      ".OBBBSBBSBSBBBSBSBOWSSO",
+      "..OSBBBSBSBBSSBBSBOWOBO",
+      "....OBBSBSBOBBBSBBOWOSO",
+      ".....SSBBBB.OSSBBO.OBBO",
+      ".....OBBBBO.OBBBSO.OBO.",
+      "......OSSSO.OSSSBO.OSBO",
+      "......OBBO...OBBO...OO.",
+      "......OSSO...OSSO......",
+      ".......OBO...OBBO......",
+      ".......OSO...OSO.......",
+      ".......OBO...OBO.......",
+      ".......OSO...OSO.......",
+      ".......OBO...OBO.......",
+      "........O.....O........",
+    ],
+    stretch: [
+      "..................OOO......",
+      ".................OBSBO.....",
+      "..................OOBSO....",
+      "....................OSBO...",
+      ".....................OSO...",
+      ".....................OSBO..",
+      "......................OSO..",
+      "......................OBO..",
+      "......................OSO..",
+      "......................OBO..",
+      "...................OOOSSO..",
+      "..................OSSSBBBO.",
+      "................OOSSBSBBBSO",
+      "................OSBBSBBSSBO",
+      "...............OSBBBSBSBBBO",
+      ".........O....OSBSBBSBBBSSO",
+      "......O.OO..OOSBBSBBBBSSBBO",
+      "......OOIOOOSBBSBSBBSSBBBSO",
+      ".....OBSBSBSBSBSBBSSBBBSSBO",
+      "....OBSBBSBSBSBBSBOOBSSBBO.",
+      "....OBeOSBBSBBSBSBOOSBBBSO.",
+      "....OBBBBBBSBBSBBO..OBSSBO.",
+      ".....OBBBBSBBSBBO....OBBO..",
+      ".OOOOOOOSBBBBBOO.....OSSO..",
+      "OBSBSBSBSSSOOO......OBBO...",
+      ".OOOOOOOOOO..........OO....",
+    ],
+  },
+};
+
+const fills: Record<string, string> = {
+  O: "var(--cat-outline)",
+  F: "var(--cat-fur)",
+  B: "var(--cat-tabby)",
+  S: "var(--cat-stripe)",
+  W: "var(--cat-white)",
+  E: "var(--cat-eyes)",
+  e: "var(--cat-eyes-tabby)",
+  I: "var(--cat-ear)",
+};
+
+const poses = Object.values(sprites[kind]).map((sprite) => ({
+  columns: sprite[0].length,
+  rows: sprite.length,
+  cells: sprite.flatMap((line, row) =>
+    [...line].flatMap((mark, col) => (mark === "." ? [] : [{ col, row, fill: fills[mark] }])),
+  ),
+}));
+---
+
+<span class={`pixel-cat pixel-cat--${kind}`} aria-hidden="true">
+  {poses.map(({ columns, rows, cells }, pose) => (
+    <svg
+      class="pixel-cat__pose"
+      viewBox={`0 0 ${columns * 4} ${rows * 4}`}
+      style={`--cat-columns: ${columns}; --cat-rows: ${rows}; --cat-pose: ${pose}`}
+      focusable="false"
+    >
+      {cells.map(({ col, row, fill }) => (
+        <rect x={col * 4} y={row * 4} width="4" height="4" fill={fill} />
+      ))}
+    </svg>
+  ))}
+</span>

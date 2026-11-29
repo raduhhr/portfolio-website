@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Service desk AI</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:750px">
+  <header class="head">
+    <p class="kicker">service desk ai // privire de ansamblu mvp</p>
+    <h1>O bibliotecă de documente, doi agenți, o lansare ghidată de teste</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:1488px">nucleul mvp</p>
+  <div class="node abs" id="kb" style="left:56px;top:250px;width:260px;height:100px"><b>Exporturi KB</b><span>articolele existente</span></div>
+  <div class="node abs" id="pdf" style="left:56px;top:374px;width:260px;height:100px"><b>PDF-uri adăugate manual</b><span>documente din afara KB</span></div>
+  <div class="node abs" id="lib" style="left:356px;top:250px;width:300px;height:224px"><b>Bibliotecă de documente</b><span>o singură sursă comună</span></div>
+  <div class="node ink abs" id="agent" style="left:696px;top:250px;width:360px;height:224px"><b>Stratul de agenți</b><span>căutare + reformulare</span></div>
+  <div class="node abs" id="user" style="left:1096px;top:250px;width:448px;height:100px"><b>Agent pentru utilizatori</b><span>răspunsuri în chat</span></div>
+  <div class="node abs" id="it" style="left:1096px;top:374px;width:448px;height:100px"><b>Agent IT</b><span>suport pentru desk</span></div>
+
+  <p class="col-label" style="left:56px;width:456px;top:520px">cunoștințe · mai puțină actualizare manuală</p>
+  <p class="col-label" style="left:572px;width:456px;top:520px">flux · din chat în acțiune</p>
+  <p class="col-label" style="left:1088px;width:456px;top:520px">testare · ce a scos la iveală</p>
+  <div class="node abs" id="sync" style="left:56px;top:552px;width:208px;height:110px"><b>Sincronizare automată</b><span>flux KB nou</span></div>
+  <div class="node abs" id="index" style="left:304px;top:552px;width:208px;height:110px"><b>Index de căutare</b><span>căutare mai bună</span></div>
+  <div class="node abs" id="info" style="left:572px;top:552px;width:208px;height:110px"><b>Pas de informații</b><span>adună datele de bază</span></div>
+  <div class="node abs" id="ticket" style="left:820px;top:552px;width:208px;height:110px"><b>Ciornă de tichet</b><span>caz precompletat</span></div>
+  <div class="node abs" id="review" style="left:1088px;top:552px;width:208px;height:110px"><b>Revizuirea răspunsurilor</b><span>buclă de feedback</span></div>
+  <div class="node abs" id="clean" style="left:1336px;top:552px;width:208px;height:110px"><b>Curățenie KB</b><span>repară golurile vechi</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw yellow"></i>cunoștințe</span>
+    <span><i class="sw blue"></i>utilizator + desk</span>
+    <span><i class="sw coral"></i>bucla de testare</span>
+    <span class="right">diagramă // privire de ansamblu mvp</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "yellow", pts: ["@kb:r", "@lib:l+-62"] },
+  { c: "yellow", pts: ["@pdf:r", "@lib:l+62"] },
+  { c: "yellow", pts: ["@lib:r", "@agent:l"] },
+  { c: "blue", pts: ["@agent:r+-62", "@user:l"] },
+  { c: "blue", pts: ["@agent:r+62", "@it:l"] },
+  { c: "yellow", pts: ["@sync:r", "@index:l"] },
+  { c: "blue", pts: ["@info:r", "@ticket:l"] },
+  { c: "coral", pts: ["@review:r", "@clean:l"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

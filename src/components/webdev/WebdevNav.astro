@@ -1,0 +1,55 @@
+---
+import { webdevHome, type WebdevLang } from "../../data/webdevCopy";
+import { webdevNavIcons, webdevBrandMark } from "../../data/webdevNavIcons";
+
+interface Props {
+  baseHref?: string;
+  showLanguage?: boolean;
+  lang?: WebdevLang;
+  roHref?: string;
+  enHref?: string;
+}
+
+const { baseHref = "", showLanguage = true, lang = "ro", roHref = "/webdev/", enHref = "/webdev/en/" } = Astro.props as Props;
+const href = (hash: string) => `${baseHref}${hash}`;
+const nav = webdevHome.nav;
+const links = [
+  ["#work", nav.work[lang], webdevNavIcons.clients],
+  ["#pricing", nav.pricing[lang], webdevNavIcons.pricing],
+  ["#process", nav.process[lang], webdevNavIcons.process],
+  ["#contact", nav.contact[lang], webdevNavIcons.contact]
+];
+---
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href={href("#top")} class="brand" aria-label="Radu Circei webdev home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 25 14" width="25" height="14" shape-rendering="crispEdges"><path fill="currentColor" d={webdevBrandMark} /></svg></span><span>radu.web</span></a>
+    <nav class="nav-links" aria-label="Webdev">
+      {links.map(([hash, label, icon]) => <a href={href(hash)}><svg viewBox="0 0 23 23" width="23" height="23" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={icon} /></svg>{label}</a>)}
+    </nav>
+    <div class="nav-cta">
+      {showLanguage ? (
+        <div class="lang-switch" aria-label="Language">
+          <a href={roHref} class:list={{ active: lang === "ro" }}>RO</a>
+          <a href={enHref} class:list={{ active: lang === "en" }}>EN</a>
+        </div>
+      ) : null}
+      <button class="theme-toggle" id="themeBtn" type="button" aria-label={lang === "en" ? "Switch theme" : "Schimbă tema"} title={lang === "en" ? "Light / dark theme" : "Temă deschisă / întunecată"}><svg class="theme-icon theme-icon--moon" viewBox="0 0 23 23" width="23" height="23" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={webdevNavIcons.moon} /></svg><svg class="theme-icon theme-icon--sun" viewBox="0 0 23 23" width="23" height="23" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={webdevNavIcons.sun} /></svg></button>
+      <a href={href("#contact")} class="btn btn-primary nav-quote">{nav.cta[lang]}<span class="key" aria-hidden="true">→</span></a>
+      <button class="hamburger" id="hamBtn" type="button" aria-label={lang === "en" ? "Menu" : "Meniu"} aria-controls="mobileMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href={href("#work")}>{nav.work[lang]}</a>
+    <a href={href("#pricing")}>{nav.pricing[lang]}</a>
+    <a href={href("#process")}>{nav.process[lang]}</a>
+    <a href={href("#contact")}>{nav.contact[lang]}</a>
+    {showLanguage ? (
+      <div class="lang-switch mobile-menu__lang" aria-label="Language">
+        <a href={roHref} class:list={{ active: lang === "ro" }}>RO</a>
+        <a href={enHref} class:list={{ active: lang === "en" }}>EN</a>
+      </div>
+    ) : null}
+    <a href={href("#contact")} class="btn btn-primary">{nav.cta[lang]}</a>
+  </div>
+</header>

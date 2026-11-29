@@ -1,0 +1,33 @@
+---
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+import PixelCat from "./PixelCat.astro";
+
+interface Props {
+  lang?: DevopsLang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const t = devopsCopy.skills;
+---
+
+<section id="skills" class="reveal">
+  <div class="wrap">
+    <div class="section-header">
+      <h2>{t.title[lang]}</h2>
+    </div>
+
+    <div class="skills-grid" aria-label={t.label[lang]}>
+      <PixelCat kind="tuxedo" />
+      {
+        t.groups.map((group) => (
+          <article class="skill-group" data-skill-card>
+            <h3>{group.label[lang]}</h3>
+            <ul>
+              {group.items[lang].map((item) => <li>{item}</li>)}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

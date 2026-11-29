@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Portfolio deploy path</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:840px">
+  <header class="head">
+    <p class="kicker">raduhhr.xyz // deploy path · november 2026</p>
+    <h1>A push or an album publish, then one workflow ships the files</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:220px">triggers</p>
+  <p class="col-label" style="left:316px;width:520px">github actions</p>
+  <p class="col-label" style="left:876px;width:320px">hetzner edge vps</p>
+  <p class="col-label" style="left:1236px;width:308px">public</p>
+
+  <div class="node abs" id="push" style="left:56px;top:250px;width:220px;height:96px"><b>Push to main</b><span>code and copy</span></div>
+  <div class="node abs" id="sanity" style="left:56px;top:370px;width:220px;height:96px"><b>Album publish</b><span>Sanity webhook → repository_dispatch</span></div>
+  <div class="node abs" id="manual" style="left:56px;top:490px;width:220px;height:80px"><b>Manual run</b><span>workflow_dispatch</span></div>
+
+  <div class="host" id="gha" style="left:316px;top:250px;width:520px;height:320px">
+    <p class="host-head"><b>Deploy workflow</b><span>ubuntu · one deploy at a time</span></p>
+    <ul class="list">
+      <li><i class="dot coral"></i>npm ci on Node 22</li>
+      <li><i class="dot coral"></i>npm run build: Astro + published Sanity albums</li>
+      <li><i class="dot coral"></i>deploy key from secrets, host key scanned</li>
+      <li><i class="dot coral"></i>rsync --delete over SSH, sudo rsync on the far end</li>
+    </ul>
+  </div>
+
+  <div class="host" id="vps" style="left:876px;top:250px;width:320px;height:320px">
+    <p class="host-head"><b>nginx</b><span>tresor edge</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>/var/www/raduhhr.xyz</li>
+      <li><i class="dot blue"></i>in place, or atomic releases keeping the last 5</li>
+      <li><i class="dot blue"></i>new file names beat the 7-day cache</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="cf" style="left:1236px;top:250px;width:308px;height:160px"><b>Cloudflare</b><span>proxy, DNS, TLS at the edge</span></div>
+  <div class="node abs" id="visitors" style="left:1236px;top:434px;width:308px;height:136px"><b>Visitors</b><span>raduhhr.xyz</span></div>
+
+  <p class="col-label" style="left:316px;width:1228px;top:618px">infrastructure as code · tresor repo</p>
+  <div class="node abs" id="ansible" style="left:316px;top:650px;width:520px;height:110px"><b>Ansible</b><span>nginx vhost and certbot TLS on the VPS</span></div>
+  <div class="node abs" id="tf" style="left:1236px;top:650px;width:308px;height:110px"><b>Terraform</b><span>Cloudflare zone and DNS</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw coral"></i>deploy + config</span>
+    <span><i class="sw blue"></i>serving</span>
+    <span class="right">source: .github/workflows/deploy-vps.yml</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "coral", pts: ["@push:r", "@gha:l+-112"] },
+  { c: "coral", pts: ["@sanity:r", "@gha:l+8"] },
+  { c: "coral", pts: ["@manual:r", "@gha:l+120"] },
+  { c: "coral", pts: ["@gha:r", "@vps:l"] },
+  { c: "blue", pts: ["@vps:r+-80", "@cf:l"] },
+  { c: "blue", pts: ["@cf:b", "@visitors:t"] },
+  { c: "coral", pts: ["@ansible:r", ["x", "@vps:b"], "@vps:b"] },
+  { c: "coral", pts: ["@tf:l", ["x", 1216], ["y", "@cf:l+50"], "@cf:l+50"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

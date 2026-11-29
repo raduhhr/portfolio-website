@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 260" role="img" aria-label="Abstract pixel signal field with five connected nodes">
+  <defs>
+    <pattern id="pixels" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect x=".7" y=".7" width="10.6" height="10.6" fill="#fff"/>
+    </pattern>
+    <mask id="pixel-mask">
+      <rect width="1440" height="260" fill="url(#pixels)"/>
+    </mask>
+  </defs>
+  <g mask="url(#pixel-mask)">
+    <path fill="#182244" d="M0 36h1440v82h-36v24h-48v-12h-72v48h-36v-12h-48v36h-48v-24h-72v48h-48v-12h-72v-24h-72v36h-48v-24h-96v36h-48v-24h-72v-24h-72v36h-48v-24h-72v-24h-72v24h-48v-36h-84v12h-36v-36h-48v12H0z"/>
+    <path fill="#3455D1" d="M0 72h108v24h72V60h72v24h84v36h72V84h84v12h72v36h96v-24h84V72h72v48h84v24h84v-36h96V84h72v24h72v36h72v-24h72v-12h72v72h-60v24h-72v-12h-60v-24h-72v24h-72v24h-72v-36h-84v24h-84v24h-72v-24h-84v-24h-84v12h-60v24h-60v-24h-60v-24h-60v24h-60v-36H0z"/>
+    <path fill="#F4C731" d="M0 144h84v-24h48v-24h60v24h48v24h72v-12h60v24h84v-24h48v-24h48v24h60v24h84v-24h72v-24h60v24h48v24h84v-24h72v-24h48v24h60v24h60v-24h72v-24h48v24h60v48h-84v-12h-48v24h-84v-12h-60v24h-60v-24h-84v12h-72v-24h-72v24h-72v-12h-60v24h-60v-24h-72v12h-72v-24h-72v24h-60v-24h-60v-12H0z"/>
+    <path fill="#F27652" d="M144 120h48v12h24v24h-24v12h-48v-12h-24v-24h24zm276 24h48v12h24v24h-24v12h-48v-12h-24v-24h24zm276-24h48v12h24v24h-24v12h-48v-12h-24v-24h24zm276 36h48v12h24v24h-24v12h-48v-12h-24v-24h24zm276-36h48v12h24v24h-24v12h-48v-12h-24v-24h24z"/>
+    <path fill="#fff" d="M156 132h24v24h-24zm276 24h24v24h-24zm276-24h24v24h-24zm276 36h24v24h-24zm276-36h24v24h-24z"/>
+  </g>
+</svg>

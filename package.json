@@ -1,0 +1,26 @@
+{
+  "name": "portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "photo-admin:dev": "sanity dev",
+    "photo-admin:deploy": "sanity deploy",
+    "photo-admin:seed": "node scripts/sanity-seed-photo-admin.mjs"
+  },
+  "dependencies": {
+    "@sanity/client": "^7.23.0",
+    "@sanity/image-url": "^2.1.1",
+    "astro": "^5.0.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "sanity": "^5.14.1",
+    "styled-components": "^6.4.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

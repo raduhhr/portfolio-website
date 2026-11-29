@@ -1,0 +1,71 @@
+---
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+
+interface Props {
+  lang?: DevopsLang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const t = devopsCopy.lightbox;
+---
+
+<dialog class="project-lightbox" data-project-lightbox aria-label={t.label[lang]}>
+  <div class="project-lightbox__toolbar">
+    <a
+      class="project-lightbox__action project-lightbox__action--mobile"
+      data-project-lightbox-open
+      href=""
+      target="_blank"
+      rel="noreferrer noopener"
+      aria-label={t.openLabel[lang]}
+    >
+      <span class="project-lightbox__action-mark" aria-hidden="true">&#8599;</span>
+      <span>{t.open[lang]}</span>
+    </a>
+    <button
+      type="button"
+      class="project-lightbox__action project-lightbox__action--mobile"
+      data-project-lightbox-zoom-toggle
+      aria-label={t.zoomLabel[lang]}
+      aria-pressed="false"
+    >
+      <span class="project-lightbox__action-mark" aria-hidden="true">+</span>
+      <span data-project-lightbox-zoom-label>1:1</span>
+    </button>
+    <button
+      type="button"
+      class="project-lightbox__action project-lightbox__close"
+      data-project-lightbox-close
+      aria-label={t.closeLabel[lang]}
+      autofocus
+    >
+      <span class="project-lightbox__close-mark" aria-hidden="true">&#10005;</span>
+      <span>{t.close[lang]}</span>
+    </button>
+  </div>
+  <button
+    type="button"
+    class="project-lightbox__nav project-lightbox__nav--prev"
+    data-project-lightbox-prev
+    aria-label={t.prev[lang]}
+  >
+    <span aria-hidden="true">&larr;</span>
+  </button>
+  <button
+    type="button"
+    class="project-lightbox__nav project-lightbox__nav--next"
+    data-project-lightbox-next
+    aria-label={t.next[lang]}
+  >
+    <span aria-hidden="true">&rarr;</span>
+  </button>
+  <div class="project-lightbox__stage">
+    <div class="project-lightbox__frame">
+      <img class="project-lightbox__image" data-project-lightbox-image src="" alt="" />
+    </div>
+  </div>
+  <div class="project-lightbox__meta">
+    <span class="project-lightbox__count" data-project-lightbox-count></span>
+    <span class="project-lightbox__caption" data-project-lightbox-caption></span>
+  </div>
+</dialog>

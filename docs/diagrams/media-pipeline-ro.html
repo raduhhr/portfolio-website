@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Media pipeline</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:820px">
+  <header class="head">
+    <p class="kicker">media pipeline // de la un like la telefon</p>
+    <h1>Dau like unei melodii pe YouTube și o ascult offline pe telefon</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:220px">sursă</p>
+  <p class="col-label" style="left:332px;width:300px">tresor admin</p>
+  <p class="col-label" style="left:690px;width:290px">tresor worker</p>
+  <p class="col-label" style="left:1040px;width:220px">acces</p>
+  <p class="col-label" style="left:1316px;width:228px">telefon</p>
+
+  <div class="node abs" id="yt" style="left:56px;top:300px;width:220px;height:124px"><b>YouTube</b><span>apăs like · ajunge în playlistul meu privat de aprecieri</span></div>
+
+  <div class="host" id="admin" style="left:332px;top:256px;width:300px;height:290px">
+    <p class="host-head"><b>Ingest</b><span>în fiecare oră</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>citește playlistul cu un cookie din afara Git</li>
+      <li><i class="dot blue"></i>yt-dlp: cel mai bun audio, taguri, copertă</li>
+      <li><i class="dot blue"></i>un fișier de arhivă sare peste ce există deja</li>
+      <li><i class="dot blue"></i>păstrează ordinea din playlist</li>
+      <li><i class="dot yellow"></i>reîmprospătează Jellyfin</li>
+    </ul>
+  </div>
+
+  <div class="host" id="worker" style="left:690px;top:256px;width:290px;height:290px">
+    <p class="host-head"><b>Media</b><span>disc de 8 TB</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>o singură bibliotecă muzicală pe disc</li>
+      <li><i class="dot blue"></i>Navidrome: streaming muzică</li>
+      <li><i class="dot blue"></i>Jellyfin: muzică, filme, seriale</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="lan" style="left:1040px;top:276px;width:220px;height:104px"><b>LAN acasă</b><span>direct la worker</span></div>
+  <div class="node abs" id="edge" style="left:1040px;top:420px;width:220px;height:104px"><b>music.raduhhr.xyz</b><span>VPS edge, WireGuard spre casă</span></div>
+
+  <div class="node abs" id="phone" style="left:1316px;top:330px;width:228px;height:140px"><b>iPhone</b><span>aplicația Navidrome păstrează o copie offline · fără card SD, fără iCloud, fără semnal</span></div>
+
+  <p class="col-label" style="left:56px;width:1488px;top:600px">curățenie</p>
+  <div class="node abs" id="unliked" style="left:332px;top:636px;width:648px;height:96px"><b>Sincronizare dezaprecieri · în fiecare noapte</b><span>piesele la care scot like-ul ies din bibliotecă într-o carantină din care le pot recupera</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw blue"></i>muzică</span>
+    <span><i class="sw yellow"></i>întreținere</span>
+    <span><i class="sw coral"></i>curățenie</span>
+    <span class="right">singurul pas manual e like-ul · sursa: rolul yt-downloader din tresor</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "blue", pts: ["@yt:r", "@admin:l+-39"] },
+  { c: "blue", pts: ["@admin:r+-39", "@worker:l+-39"] },
+  { c: "blue", pts: [["at", "@worker:r", "@lan:l"], "@lan:l"] },
+  { c: "blue", pts: [["at", "@worker:r", "@edge:l"], "@edge:l"] },
+  { c: "blue", pts: ["@lan:r", ["x", 1288], ["y", "@phone:l+-30"], "@phone:l+-30"] },
+  { c: "blue", pts: ["@edge:r", ["x", 1288], ["y", "@phone:l+30"], "@phone:l+30"] },
+  { c: "coral", dash: true, pts: ["@admin:b", "@unliked:t+-174"] },
+  { c: "coral", dash: true, pts: ["@unliked:t+179", "@worker:b"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

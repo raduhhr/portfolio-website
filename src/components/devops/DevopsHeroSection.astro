@@ -1,0 +1,50 @@
+---
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+
+interface Props {
+  lang?: DevopsLang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const t = devopsCopy.hero;
+---
+
+<section class="hero">
+  <div class="wrap hero-main">
+    <div class="hero-statement">
+      <p class="hero-kicker">{t.kicker[lang]}</p>
+      <h1>{t.lines[lang].map((line) => <span class="hero-line"><span>{line}</span></span>)}</h1>
+    </div>
+    <div class="hero-intro">
+      <p class="tagline">{t.tagline[lang]}</p>
+      <div class="cta">
+        <a
+          class="btn primary"
+          href="/devops/Radu_Circei-2911.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          download
+          aria-label={t.cvLabel[lang]}
+        >{t.cv[lang]} <span aria-hidden="true">&#8599;</span></a>
+        <a class="btn secondary" href="#contact">{t.talk[lang]} <span aria-hidden="true">&#8599;</span></a>
+      </div>
+      <div class="hero-social">
+        <a href="https://github.com/raduhhr" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/radu-circei/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+
+  <figure class="hero-art" aria-hidden="true">
+    <img src="/devops/signal-field.svg" alt="" width="1440" height="260" decoding="async" />
+  </figure>
+
+  <div class="wrap">
+    <aside class="hero-card reveal" aria-label={t.cardLabel[lang]}>
+      <h3>{t.cardTitle[lang]}</h3>
+      <ul>
+        {t.cardItems[lang].map((item) => <li>{item}</li>)}
+      </ul>
+    </aside>
+  </div>
+</section>

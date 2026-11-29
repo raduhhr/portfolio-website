@@ -1,0 +1,60 @@
+---
+import { devopsCopy, devopsPaths, type DevopsLang } from "../../data/devopsCopy";
+import { webdevNavIcons } from "../../data/webdevNavIcons";
+
+interface Props {
+  lang?: DevopsLang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const t = devopsCopy.header;
+---
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label={t.brandLabel[lang]}>Radu Circei <span>/ DevOps</span></a>
+
+    <div class="nav-right">
+      <nav aria-label={t.navLabel[lang]}>
+        <a href="#skills" data-nav-section="skills">{t.skills[lang]}</a>
+        <a href="#experience" data-nav-section="experience">{t.work[lang]}</a>
+        <a href="#projects" data-nav-section="projects">{t.projects[lang]}</a>
+        <a href="#contact" data-nav-section="contact">{t.contact[lang]}</a>
+        <div class="site-switcher" data-site-switcher>
+          <button
+            type="button"
+            class="site-switcher__button"
+            data-site-switcher-toggle
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            {t.otherSites[lang]}
+          </button>
+          <div class="site-switcher__menu" data-site-switcher-menu>
+            <a href="/webdev/">&#8599; webdev</a>
+            <a href="/photo/">&#8599; photo</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="lang-switch">
+        {(["en", "ro"] as const).map((code) =>
+          code === lang ? (
+            <a href={devopsPaths[code]} aria-current="page">{code}</a>
+          ) : (
+            <a href={devopsPaths[code]} hreflang={code} lang={code} aria-label={t.switchLabel[lang]}>{code}</a>
+          )
+        )}
+      </div>
+
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label={t.theme[lang]}>
+        <svg class="theme-icon theme-icon--moon" viewBox="0 0 23 23" width="23" height="23" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={webdevNavIcons.moon} /></svg>
+        <svg class="theme-icon theme-icon--sun" viewBox="0 0 23 23" width="23" height="23" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d={webdevNavIcons.sun} /></svg>
+      </button>
+
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label={t.menuLabel[lang]} aria-expanded="false">
+        {t.menu[lang]}
+      </button>
+    </div>
+  </div>
+</header>

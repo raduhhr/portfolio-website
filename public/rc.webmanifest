@@ -1,0 +1,14 @@
+{
+  "name": "Radu Circei",
+  "short_name": "Radu",
+  "description": "Portfolio of Radu Circei across DevOps, infrastructure, and photography.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e0e0e",
+  "theme_color": "#0e0e0e",
+  "icons": [
+    { "src": "/rc-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/rc-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/rc-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

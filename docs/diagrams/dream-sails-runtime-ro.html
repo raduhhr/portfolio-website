@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Dream Sails runtime</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:1100px">
+  <header class="head">
+    <p class="kicker">dream sails // cum rulează · noiembrie 2026</p>
+    <h1>Publicare, cereri și recuperare pentru dreamsails.ro</h1>
+  </header>
+
+  <!-- lane 1: publish -->
+  <p class="col-label" style="left:56px;width:1488px">publicare · întâi qa, apoi producție</p>
+  <div class="node abs" id="editors" style="left:56px;top:250px;width:220px;height:120px"><b>Editori</b><span>Sanity Studio, spațiile QA și Production</span></div>
+  <div class="node abs" id="sanity" style="left:316px;top:250px;width:280px;height:120px"><b>Sanity</b><ul><li>dataset-uri qa + production</li><li>vacanțe, recenzii, setări</li></ul></div>
+  <div class="node abs" id="hooks" style="left:636px;top:250px;width:300px;height:120px"><b>Deploy hooks</b><span>câte unul pe dataset; o publicare reconstruiește doar mediul ei</span></div>
+  <div class="node abs" id="dev" style="left:56px;top:394px;width:220px;height:100px"><b>Dezvoltator</b><span>publish:qa verifică arbore, build, teste</span></div>
+  <div class="node abs" id="git" style="left:316px;top:394px;width:280px;height:100px"><b>GitHub</b><span>întâi branch-ul qa, apoi main</span></div>
+  <div class="node ink abs" id="pages" style="left:976px;top:250px;width:260px;height:244px"><b>Cloudflare Pages</b><ul><li>build Astro static</li><li>qa → preview</li><li>main → producție</li><li>Functions pentru formulare</li></ul></div>
+  <div class="node abs" id="live" style="left:1276px;top:250px;width:268px;height:120px"><b>dreamsails.ro</b><span>vacanțe, galerii, căutarea de charter</span></div>
+  <div class="node abs" id="qa" style="left:1276px;top:394px;width:268px;height:100px"><b>Preview QA</b><span>noindex, Sanity qa</span></div>
+
+  <!-- lane 2: enquiries -->
+  <p class="col-label" style="left:56px;width:1488px;top:540px">cereri</p>
+  <div class="node abs" id="visitors" style="left:56px;top:572px;width:220px;height:120px"><b>Vizitatori</b><span>contact, cerere de vacanță, newsletter</span></div>
+  <div class="node abs" id="fn" style="left:316px;top:572px;width:280px;height:120px"><b>Pages Function</b><ul><li>Turnstile siteverify</li><li>refuză tot fără binding-ul lui</li></ul></div>
+  <div class="node abs" id="mailer" style="left:636px;top:572px;width:300px;height:120px"><b>form-mailer Worker</b><span>privat; accesibil doar prin service binding-ul FORM_MAILER</span></div>
+  <div class="node abs" id="inbox" style="left:976px;top:572px;width:260px;height:120px"><b>Inboxul proprietarului</b><span>Email Routing de pe un subdomeniu; răspunsurile ajung la vizitator</span></div>
+  <div class="node abs" id="d1" style="left:316px;top:716px;width:280px;height:100px"><b>D1 · EU</b><span>stare anti-abuz, registrul de rezervări</span></div>
+  <div class="node abs" id="ml" style="left:636px;top:716px;width:300px;height:100px"><b>MailerLite</b><span>abonații la newsletter</span></div>
+  <div class="node abs" id="mbox" style="left:976px;top:716px;width:260px;height:100px"><b>Căsuțe de email</b><span>rămân la iHosted, MX-ul principal neschimbat</span></div>
+
+  <!-- lane 3: recovery -->
+  <p class="col-label" style="left:56px;width:1488px;top:852px">recuperare</p>
+  <div class="node abs" id="rec" style="left:56px;top:884px;width:540px;height:140px"><b>Restaurare + predare</b><ul><li>restaurări documentate și testate</li><li>snapshot local complet la cerere: Git, dataset-uri, D1</li><li>hub de administrare; adminii văd și șterg cererile</li></ul></div>
+  <div class="node abs" id="r2" style="left:636px;top:884px;width:600px;height:140px"><b>R2 · bucket privat</b><ul><li>registrul D1, conținutul și pozele din Sanity · zilnic</li><li>abonații MailerLite · trimestrial</li><li>arhiva vechiului site WordPress</li></ul></div>
+  <div class="node ink abs" id="backups" style="left:1276px;top:884px;width:268px;height:140px"><b>Backups Worker</b><ul><li>zilnic la 02:30 UTC</li><li>ne trimite email amândurora la eșec</li><li>plan gratuit</li></ul></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw coral"></i>lansare</span>
+    <span><i class="sw blue"></i>cerere</span>
+    <span><i class="sw yellow"></i>date stocate</span>
+    <span><i class="sw navy"></i>backup + restaurare</span>
+    <span class="right">sursa: repo-ul dream sails, README + BACKUP.md</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "coral", pts: ["@editors:r", "@sanity:l"] },
+  { c: "coral", pts: ["@sanity:r", "@hooks:l"] },
+  { c: "coral", pts: ["@hooks:r", "@pages:l+-62"] },
+  { c: "coral", pts: ["@dev:r", "@git:l"] },
+  { c: "coral", pts: ["@git:r", "@pages:l+72"] },
+  { c: "coral", pts: ["@pages:r+-62", "@live:l"] },
+  { c: "coral", pts: ["@pages:r+72", "@qa:l"] },
+  { c: "blue", pts: ["@visitors:r", "@fn:l"] },
+  { c: "blue", pts: ["@fn:r", "@mailer:l"] },
+  { c: "blue", pts: ["@mailer:r", "@inbox:l"] },
+  { c: "yellow", pts: ["@fn:b", "@d1:t"] },
+  { c: "yellow", pts: ["@fn:r+30", ["x", 616], ["y", "@ml:l"], "@ml:l"] },
+  { c: "navy", pts: ["@backups:l", "@r2:r"] },
+  { c: "navy", pts: ["@r2:l", "@rec:r"] },
+  { c: "coral", pts: ["@backups:t+-80", ["y", 520], ["x", "@pages:b"], "@pages:b"], label: ["rebuild de noapte 22:05 utc"], vlabel: true },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

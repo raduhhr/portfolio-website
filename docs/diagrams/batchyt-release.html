@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>BatchYT release</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:704px">
+  <header class="head">
+    <p class="kicker">batchyt downloader // release + update · november 2026</p>
+    <h1>One tag builds, hash-checks and publishes the installer</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:220px">trigger</p>
+  <p class="col-label" style="left:316px;width:340px">windows runner</p>
+  <p class="col-label" style="left:696px;width:320px">ubuntu runner</p>
+  <p class="col-label" style="left:1056px;width:488px">edge vps</p>
+
+  <div class="node abs" id="tag" style="left:56px;top:250px;width:220px;height:186px"><b>v* tag</b><span>must match the VERSION file or the run stops</span></div>
+  <div class="node abs" id="win" style="left:316px;top:250px;width:340px;height:186px"><b>Build</b>
+    <ul><li>compile every Python source</li><li>PyInstaller GUI with bundled ffmpeg and Node 22</li><li>Inno Setup installer</li><li>update.json with its sha256</li></ul>
+  </div>
+  <div class="node abs" id="ubu" style="left:696px;top:250px;width:320px;height:186px"><b>Check + upload</b>
+    <ul><li>manifest sha256 = installer sha256</li><li>deploy key, scp into staging</li><li>then re-reads the public manifest</li></ul>
+  </div>
+  <div class="host" id="vps" style="left:1056px;top:250px;width:488px;height:186px">
+    <p class="host-head"><b>updates.raduhhr.xyz</b><span>promote script, sudo</span></p>
+    <ul class="list">
+      <li><i class="dot coral"></i>refuses paths outside staging</li>
+      <li><i class="dot coral"></i>re-checks the sha256</li>
+      <li><i class="dot coral"></i>installer first, manifest last, atomic renames</li>
+    </ul>
+  </div>
+
+  <p class="col-label" style="left:56px;width:1488px;top:476px">in the app · right to left</p>
+  <div class="node abs" id="install" style="left:56px;top:508px;width:220px;height:120px"><b>Install</b><span>app closes, installer runs, app reopens</span></div>
+  <div class="node abs" id="dl" style="left:316px;top:508px;width:340px;height:120px"><b>Download + verify</b><span>sha256 of the downloaded bytes must match the manifest</span></div>
+  <div class="node abs" id="cmp" style="left:696px;top:508px;width:320px;height:120px"><b>Compare + ask</b><span>newer than this build? offer the update</span></div>
+  <div class="node abs" id="start" style="left:1056px;top:508px;width:488px;height:120px"><b>Startup check</b><span>fetches update.json shortly after launch, or on demand</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw coral"></i>release</span>
+    <span><i class="sw blue"></i>update on the user's machine</span>
+    <span class="right">source: batch-yt-downloader, release-vps.yml + promote script</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "coral", pts: ["@tag:r", "@win:l"] },
+  { c: "coral", pts: ["@win:r", "@ubu:l"] },
+  { c: "coral", pts: ["@ubu:r", "@vps:l"] },
+  { c: "blue", pts: ["@vps:b", "@start:t"], label: ["update.json over https"], vlabel: true },
+  { c: "blue", pts: ["@start:l", "@cmp:r"] },
+  { c: "blue", pts: ["@cmp:l", "@dl:r"] },
+  { c: "blue", pts: ["@dl:l", "@install:r"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

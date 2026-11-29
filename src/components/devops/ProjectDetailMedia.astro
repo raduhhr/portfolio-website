@@ -1,0 +1,75 @@
+---
+import type { DevopsProjectImage } from "../../data/devops";
+import { getPublicImageDimensions } from "../../lib/assetMetadata";
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+
+interface Props {
+  images: DevopsProjectImage[];
+  projectId: string;
+  projectTitle: string;
+  lang?: DevopsLang;
+}
+
+const { images, projectId, projectTitle, lang = "en" } = Astro.props as Props;
+const resolvedImages = await Promise.all(
+  images.map(async (image) => {
+    const inlineImageSrc = image.lightSrc ?? image.darkSrc ?? image.src ?? "";
+    const hasThemeVariants = Boolean(image.lightSrc || image.darkSrc);
+    const dimensions = inlineImageSrc ? await getPublicImageDimensions(inlineImageSrc) : undefined;
+
+    return {
+      image,
+      inlineImageSrc,
+      hasThemeVariants,
+      dimensions
+    };
+  })
+);
+// Size each column by its image's aspect ratio so images in a row share one height.
+const rowColumns =
+  resolvedImages.length > 1 && resolvedImages.every(({ dimensions }) => dimensions)
+    ? resolvedImages
+        .map(({ dimensions }) => `minmax(0, ${(dimensions!.width / dimensions!.height).toFixed(3)}fr)`)
+        .join(" ")
+    : undefined;
+---
+
+<div
+  class:list={[
+    "project-inline-media",
+    images.length === 2 && "project-inline-media--two",
+    images.length >= 3 && "project-inline-media--three"
+  ]}
+  style={rowColumns && `--row-columns: ${rowColumns}`}
+>
+  {
+    resolvedImages.map(({ image, inlineImageSrc, hasThemeVariants, dimensions }) => {
+      return (
+        <figure class="project-inline-media__figure">
+          <a
+            class="project-inline-media__trigger"
+            href={inlineImageSrc}
+            data-project-lightbox-trigger
+            data-project-lightbox-group={projectId}
+            data-project-lightbox-caption={image.caption}
+            data-project-lightbox-fallback-src={image.src ?? inlineImageSrc}
+            data-project-lightbox-light-src={image.lightSrc ?? undefined}
+            data-project-lightbox-dark-src={image.darkSrc ?? undefined}
+            aria-label={devopsCopy.projects.openImage[lang].replace("{caption}", image.caption).replace("{title}", projectTitle)}
+          >
+            <img
+              class:list={[hasThemeVariants && "project-diagram"]}
+              src={inlineImageSrc}
+              alt={image.alt}
+              width={dimensions?.width}
+              height={dimensions?.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <figcaption class="project-inline-media__caption">{image.caption}</figcaption>
+        </figure>
+      );
+    })
+  }
+</div>

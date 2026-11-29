@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>vot-parlament runtime</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:960px">
+  <header class="head">
+    <p class="kicker">vot-parlament.ro // runtime · november 2026</p>
+    <h1>Official pages in, citable votes out, nothing guessed</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:220px">official sources</p>
+  <p class="col-label" style="left:1030px;width:240px">edge</p>
+  <p class="col-label" style="left:1316px;width:228px">public</p>
+
+  <div class="node sm abs" id="cdep" style="left:56px;top:260px;width:220px;height:90px"><b>Camera Deputaților</b><span>votes, bills, dossiers</span></div>
+  <div class="node sm abs" id="senat" style="left:56px;top:370px;width:220px;height:90px"><b>Senat</b><span>votes, dossiers</span></div>
+  <div class="node sm abs" id="legis" style="left:56px;top:480px;width:220px;height:90px"><b>legislatie.just.ro</b><span>official law titles</span></div>
+
+  <section class="zone home" style="left:316px;top:218px;width:670px;height:500px">
+    <p class="zone-label">tresor worker</p>
+  </section>
+
+  <div class="host" id="scheduler" style="left:340px;top:262px;width:290px;height:300px">
+    <p class="host-head"><b>Scheduler</b><span>collectors</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>each source on its own interval</li>
+      <li><i class="dot blue"></i>about one request a second per site</li>
+      <li><i class="dot blue"></i>every page archived before parsing</li>
+      <li><i class="dot blue"></i>fixed parsing rules; where sources disagree, both are shown</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="db" style="left:660px;top:262px;width:300px;height:130px"><b>PostgreSQL</b><span>votes, per-MP positions, dossiers, raw captures · owner and read-only roles</span></div>
+  <div class="node abs" id="api" style="left:660px;top:432px;width:300px;height:130px"><b>API · FastAPI</b><span>read-only role · results cached for an hour, re-warmed by the scheduler</span></div>
+
+  <div class="node abs" id="checks" style="left:340px;top:596px;width:620px;height:96px"><b>Scheduled checks</b><span>nightly backup, Ce urmează refresh, validator · weekly coverage scan and MP register</span></div>
+
+  <div class="node abs" id="edge" style="left:1030px;top:432px;width:240px;height:130px"><b>Edge VPS</b><span>Astro server-rendered frontend</span></div>
+  <div class="node abs" id="visitors" style="left:1316px;top:432px;width:228px;height:130px"><b>Visitors</b><span>vot-parlament.ro through Cloudflare</span></div>
+
+  <p class="col-label" style="left:56px;width:1488px;top:752px">the second site</p>
+  <div class="node abs" id="cfp" style="left:56px;top:788px;width:1488px;height:96px"><b>ce face primăria? · MVP, in progress</b><span>same shape, run separately: its own API and database on the worker, Astro on the edge · municipal records ship as validated, versioned releases with a rollback path</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw blue"></i>data</span>
+    <span><i class="sw tube"></i>wireguard tunnel</span>
+    <span class="right">every number links back to an official page · source: vot-parlament handover</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "blue", pts: ["@cdep:r", ["at", "@scheduler:l", "@cdep:r"]] },
+  { c: "blue", pts: ["@senat:r", ["at", "@scheduler:l", "@senat:r"]] },
+  { c: "blue", pts: ["@legis:r", ["at", "@scheduler:l", "@legis:r"]] },
+  { c: "blue", pts: [["at", "@scheduler:r", "@db:l"], "@db:l"] },
+  { c: "blue", pts: ["@db:b", "@api:t"] },
+  { c: "blue", tube: true, pts: ["@api:r", "@edge:l"], label: ["wireguard", 995, 486] },
+  { c: "blue", pts: ["@visitors:l", "@edge:r"] },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+---
+import WebdevAbout from "../../components/webdev/WebdevAbout.astro";
+import WebdevContact from "../../components/webdev/WebdevContact.astro";
+import WebdevFooter from "../../components/webdev/WebdevFooter.astro";
+import WebdevHero from "../../components/webdev/WebdevHero.astro";
+import WebdevNav from "../../components/webdev/WebdevNav.astro";
+import WebdevPricing from "../../components/webdev/WebdevPricing.astro";
+import WebdevProcess from "../../components/webdev/WebdevProcess.astro";
+import WebdevWork from "../../components/webdev/WebdevWork.astro";
+import WebdevRail from "../../components/webdev/WebdevRail.astro";
+import WebdevLayout from "../../layouts/WebdevLayout.astro";
+
+const description =
+  "Websites for small businesses in Cluj-Napoca and across Romania, from €600. I also move sites off WordPress or Squarespace. The code and domain stay yours.";
+---
+
+<WebdevLayout
+  title="Web developer in Cluj-Napoca | Radu Circei"
+  description={description}
+  lang="en"
+  locale="en_US"
+  alternateLocale="ro_RO"
+>
+  <WebdevNav lang="en" baseHref="/webdev/en/" roHref="/webdev/" enHref="/webdev/en/" />
+  <div class="page-window" id="page-window" tabindex="0" role="region" aria-label="Webdev">
+    <div class="page-content">
+      <main id="top">
+        <WebdevHero lang="en" />
+        <WebdevWork lang="en" />
+        <WebdevPricing lang="en" />
+        <WebdevProcess lang="en" />
+        <WebdevAbout lang="en" />
+        <WebdevContact lang="en" />
+      </main>
+      <WebdevFooter lang="en" baseHref="/webdev/en/" />
+    </div>
+    <WebdevRail lang="en" />
+  </div>
+</WebdevLayout>

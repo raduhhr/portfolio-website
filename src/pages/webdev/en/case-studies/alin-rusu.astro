@@ -1,0 +1,30 @@
+---
+import WebdevFooter from "../../../../components/webdev/WebdevFooter.astro";
+import WebdevNav from "../../../../components/webdev/WebdevNav.astro";
+import WebdevRail from "../../../../components/webdev/WebdevRail.astro";
+import WebdevLayout from "../../../../layouts/WebdevLayout.astro";
+import WebdevCase from "../../../../components/webdev/WebdevCase.astro";
+import { webdevCases } from "../../../../data/webdevCases";
+const study = webdevCases.find((item) => item.slug === "alin-rusu")!;
+---
+
+<WebdevLayout
+  title={`${study.title.en} | Radu Circei`}
+  description={study.description.en}
+  lang="en"
+  locale="en_US"
+  alternateLocale="ro_RO"
+  alternateRoPath="/webdev/studii-de-caz/alin-rusu/"
+  alternateEnPath="/webdev/en/case-studies/alin-rusu/"
+>
+  <WebdevNav baseHref="/webdev/en/" lang="en" roHref="/webdev/studii-de-caz/alin-rusu/" enHref="/webdev/en/case-studies/alin-rusu/" />
+  <div class="page-window" id="page-window" tabindex="0" role="region" aria-label="Webdev">
+    <div class="page-content">
+      <main id="top">
+        <WebdevCase slug="alin-rusu" lang="en" />
+      </main>
+      <WebdevFooter baseHref="/webdev/en/" lang="en" />
+    </div>
+    <WebdevRail lang="en" />
+  </div>
+</WebdevLayout>

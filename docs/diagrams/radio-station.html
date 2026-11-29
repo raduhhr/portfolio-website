@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="diagram.css">
+<title>Radio ground station</title>
+</head>
+<body>
+<main class="sheet" style="--w:1600px;--h:860px">
+  <header class="head">
+    <p class="kicker">radio ground station // runtime · november 2026</p>
+    <h1>One antenna, two watchers, and a handoff between them</h1>
+  </header>
+
+  <p class="col-label" style="left:56px;width:220px">in the sky</p>
+  <p class="col-label" style="left:316px;width:220px">receiver</p>
+  <p class="col-label" style="left:1220px;width:324px">out</p>
+
+  <div class="node sm abs" id="meteor" style="left:56px;top:300px;width:220px;height:110px"><b>Meteor M2-4</b><span>weather satellite, polar orbit · LRPT at 137 MHz</span></div>
+  <div class="node sm abs" id="aircraft" style="left:56px;top:635px;width:220px;height:110px"><b>Aircraft</b><span>ADS-B position reports at 1090 MHz</span></div>
+
+  <div class="node ink abs" id="sdr" style="left:316px;top:458px;width:220px;height:130px"><b>Antenna + RTL-SDR</b><span>on the balcony · one dongle, shared by both watchers</span></div>
+
+  <section class="zone home" style="left:576px;top:262px;width:600px;height:524px">
+    <p class="zone-label">tresor worker</p>
+  </section>
+
+  <div class="host" id="sat" style="left:600px;top:306px;width:552px;height:252px">
+    <p class="host-head"><b>Satellite Watcher</b><span>systemd</span></p>
+    <ul class="list">
+      <li><i class="dot blue"></i>every 10 min: fresh TLEs, Skyfield predicts the passes</li>
+      <li><i class="dot blue"></i>keeps passes above 30° in the open west sky</li>
+      <li><i class="dot blue"></i>arms one systemd unit per pass, ahead of time</li>
+      <li><i class="dot blue"></i>records with SatDump, decodes LRPT, makes images</li>
+      <li><i class="dot blue"></i>keeps 21 days of recordings</li>
+    </ul>
+  </div>
+
+  <div class="host" id="plane" style="left:600px;top:620px;width:552px;height:140px">
+    <p class="host-head"><b>Plane Watcher</b><span>docker · traefik</span></p>
+    <ul class="list">
+      <li><i class="dot yellow"></i>readsb decodes the aircraft messages</li>
+      <li><i class="dot yellow"></i>tar1090 map with RainViewer rain radar on top</li>
+    </ul>
+  </div>
+
+  <div class="node abs" id="discord" style="left:1220px;top:326px;width:324px;height:96px"><b>Discord</b><span>pass digest every morning at 08:00 · ISS SSTV alerts</span></div>
+  <div class="node abs" id="images" style="left:1220px;top:438px;width:324px;height:96px"><b>Images of Earth</b><span>SatDump PNGs in dated folders on the worker</span></div>
+  <div class="node abs" id="planes" style="left:1220px;top:630px;width:324px;height:120px"><b>planes.raduhhr.xyz</b><span>public map through a Cloudflare Tunnel · a maintenance page while a pass records</span></div>
+
+  <svg class="wires" id="wires" width="100%" height="100%"></svg>
+
+  <footer class="legend">
+    <span><i class="sw blue"></i>satellite</span>
+    <span><i class="sw yellow"></i>aircraft</span>
+    <span><i class="sw coral"></i>receiver handoff</span>
+    <span class="right">one receiver, two jobs · source: tresor ansible roles</span>
+  </footer>
+</main>
+<script>
+const wires = [
+  { c: "blue", pts: ["@meteor:r", ["x", 296], ["y", "@sdr:l+-35"], "@sdr:l+-35"] },
+  { c: "yellow", pts: ["@aircraft:r", ["x", 296], ["y", "@sdr:l+35"], "@sdr:l+35"] },
+  { c: "blue", pts: ["@sdr:r+-35", ["x", 558], ["y", "@sat:l"], "@sat:l"] },
+  { c: "yellow", pts: ["@sdr:r+35", ["x", 558], ["y", "@plane:l"], "@plane:l"] },
+  { c: "blue", pts: [["at", "@sat:r", "@discord:l"], "@discord:l"] },
+  { c: "blue", pts: [["at", "@sat:r", "@images:l"], "@images:l"] },
+  { c: "yellow", pts: [["at", "@plane:r", "@planes:l"], "@planes:l"] },
+  { c: "coral", dash: true, pts: ["@sat:b", "@plane:t"], label: ["pauses it during each pass", 866, 593], anchor: "end" },
+];
+</script>
+<script src="wires.js"></script>
+</body>
+</html>

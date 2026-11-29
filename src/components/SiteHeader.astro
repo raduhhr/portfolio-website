@@ -1,0 +1,169 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface NavItem {
+  href: string;
+  label: string;
+  active?: boolean;
+}
+
+type BrandMark = "monogram" | "photo-aperture";
+
+interface Props {
+  current?: "root" | "devops" | "photo" | "webdev";
+  brandHref?: string;
+  brandCopy?: string;
+  navItems?: NavItem[];
+  brandMark?: BrandMark;
+}
+
+const {
+  current = "root",
+  brandHref = "/",
+  brandCopy = "radu.circei",
+  navItems,
+  brandMark = "monogram"
+} =
+  Astro.props as Props;
+
+const defaultNavItems = [
+  { href: "/", label: "index", key: "root" },
+  { href: "/devops/", label: "devops", key: "devops" },
+  { href: "/webdev/", label: "webdev", key: "webdev" },
+  { href: "/photo/", label: "photo", key: "photo" }
+].map((item) => ({
+  href: item.href,
+  label: item.label,
+  active: item.key === current
+}));
+
+const renderedNavItems = navItems ?? defaultNavItems;
+const otherSiteItems =
+  current === "photo"
+    ? [
+        { href: "/devops/", label: "devops" },
+        { href: "/webdev/", label: "webdev" }
+      ]
+    : [];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={brandHref}>
+      <span
+        class:list={["brand-mark", brandMark === "photo-aperture" && "brand-mark--photo-aperture"]}
+        aria-hidden="true"
+      >
+        {brandMark === "monogram" ? "rc" : null}
+      </span>
+      <span class="brand-copy">{brandCopy}</span>
+    </a>
+
+    <div class="header-controls">
+      <nav class="site-nav" aria-label="Primary">
+        {
+          renderedNavItems.map((item) => (
+            <a
+              href={item.href}
+              data-active={item.active ? "true" : undefined}
+              aria-current={item.active ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      {
+        otherSiteItems.length > 0 ? (
+          <div class="site-switcher" data-site-switcher>
+            <button
+              type="button"
+              class="site-switcher__button"
+              data-site-switcher-toggle
+              aria-expanded="false"
+              aria-haspopup="true"
+            >
+              other sites
+            </button>
+            <div class="site-switcher__menu" data-site-switcher-menu>
+              {otherSiteItems.map((item) => (
+                <a href={item.href}>&#8599; {item.label}</a>
+              ))}
+            </div>
+          </div>
+        ) : null
+      }
+
+      {
+        current === "photo" ? (
+          <button
+            type="button"
+            class="music-toggle"
+            data-photo-music-toggle
+            aria-label="Play music"
+            aria-pressed="false"
+          >
+            <span class="music-toggle__dot" aria-hidden="true"></span>
+            <span data-photo-music-label>Play music</span>
+          </button>
+        ) : (
+          <ThemeToggle />
+        )
+      }
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const switchers = Array.from(document.querySelectorAll("[data-site-switcher]"));
+
+    if (!switchers.length) {
+      return;
+    }
+
+    function closeSwitcher(switcher) {
+      const button = switcher.querySelector("[data-site-switcher-toggle]");
+
+      switcher.classList.remove("is-open");
+      button?.setAttribute("aria-expanded", "false");
+    }
+
+    function closeAll(except) {
+      switchers.forEach((switcher) => {
+        if (switcher !== except) {
+          closeSwitcher(switcher);
+        }
+      });
+    }
+
+    switchers.forEach((switcher) => {
+      const button = switcher.querySelector("[data-site-switcher-toggle]");
+
+      button?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const isOpen = switcher.classList.toggle("is-open");
+
+        button.setAttribute("aria-expanded", String(isOpen));
+        closeAll(switcher);
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (target && typeof target.closest === "function" && target.closest("[data-site-switcher]")) {
+        return;
+      }
+
+      closeAll();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeAll();
+      }
+    });
+  })();
+</script>

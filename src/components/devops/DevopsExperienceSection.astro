@@ -1,0 +1,75 @@
+---
+import { devopsCopy, type DevopsLang } from "../../data/devopsCopy";
+import PixelCat from "./PixelCat.astro";
+
+interface Props {
+  lang?: DevopsLang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const t = devopsCopy.experience;
+
+// Splits "before {link:project-id|label} after" so the label can open that project's dialog.
+const splitLink = (text: string) => {
+  const match = text.match(/^(.*?)\{link:([\w-]+)\|([^}]+)\}(.*)$/);
+  return match ? { before: match[1], id: match[2], label: match[3], after: match[4] } : null;
+};
+---
+
+<section id="experience" class="reveal">
+  <div class="wrap">
+    <div class="section-header">
+      <h2>{t.title[lang]}</h2>
+    </div>
+
+    <div class="timeline">
+      <PixelCat kind="tabby" />
+      {
+        t.roles.map((role) => (
+          <div class="t-item" data-experience-item>
+            <div class="t-header">
+              <h3 class="t-title">{role.title[lang]}</h3>
+              <span class="t-meta">{role.meta[lang]}</span>
+            </div>
+            <p class="t-desc">{role.desc[lang]}</p>
+            <button
+              type="button"
+              class="t-toggle"
+              data-experience-toggle
+              data-hide-label={role.hide[lang]}
+              aria-expanded="false"
+              aria-controls={`experience-${role.id}-details`}
+            >
+              <span class="t-toggle__label" aria-hidden="true">{t.toggle[lang]}</span>
+              <span class="sr-only">{role.show[lang]}</span>
+            </button>
+            <div class="t-bullets" id={`experience-${role.id}-details`} data-experience-panel hidden>
+              <ul>
+                {role.bullets[lang].map((bullet) => {
+                  const link = splitLink(bullet);
+                  return link ? (
+                    <li>
+                      {link.before}
+                      <strong>
+                        <button
+                          type="button"
+                          class="inline-project-link"
+                          data-project-open={link.id}
+                          aria-controls={`project-detail-${link.id}`}
+                          aria-haspopup="dialog"
+                        >{link.label}</button>
+                      </strong>
+                      {link.after}
+                    </li>
+                  ) : (
+                    <li>{bullet}</li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

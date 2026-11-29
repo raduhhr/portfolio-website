@@ -1,0 +1,58 @@
+---
+import type { AlbumImage, PhotoAlbum } from "../lib/photoTypes";
+
+interface Props {
+  entry: PhotoAlbum;
+  coverImage?: AlbumImage;
+  imageCount?: number;
+  index?: number;
+}
+
+const { entry, coverImage, imageCount, index = 0 } = Astro.props as Props;
+const frameCount = imageCount ?? entry.data.frameCount;
+const hasSpecificLocation = entry.data.location.trim().toLowerCase() !== "various";
+const metaLine = hasSpecificLocation
+  ? `${entry.data.location} / ${entry.data.year} / ${frameCount} frames`
+  : `${entry.data.year} / ${frameCount} frames`;
+const displayIndex = String(index + 1).padStart(2, "0");
+---
+
+<a
+  class="photo-album-card"
+  href={`/photo/albums/${entry.slug}/`}
+  aria-label={`Open ${entry.data.title} album`}
+>
+  {
+    coverImage ? (
+      <div class="photo-album-card__media">
+        <span class="photo-album-card__index">{displayIndex}</span>
+        <img
+          src={coverImage.src}
+          alt={coverImage.alt ?? `${entry.data.title} album cover frame${hasSpecificLocation ? ` from ${entry.data.location}` : ""} (${entry.data.year})`}
+          width={coverImage.width}
+          height={coverImage.height}
+          loading="lazy"
+          decoding="async"
+        />
+        {hasSpecificLocation ? <span class="photo-album-card__location">{entry.data.location}</span> : null}
+      </div>
+    ) : (
+      <div class="photo-album-card__tone" style={`--album-tone: ${entry.data.coverTone};`}>
+        <span class="photo-album-card__index">{displayIndex}</span>
+        <span>{entry.data.title}</span>
+      </div>
+    )
+  }
+
+  <div class="photo-album-card__body">
+    <p class="photo-album-card__meta">{metaLine}</p>
+
+    <h3>{entry.data.title}</h3>
+    <p>{entry.data.summary}</p>
+
+    <div class="photo-album-card__footer">
+      <span class="photo-album-card__frames">{frameCount} frames</span>
+      <span class="photo-album-card__open">Open album</span>
+    </div>
+  </div>
+</a>

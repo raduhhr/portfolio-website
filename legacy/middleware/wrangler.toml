@@ -7,4 +7,4 @@ AWS_REGION = "eu-north-1"
 
 [[kv_namespaces]]
 binding = "RATE_LIMITER"
-id = "5ed1c6da24a74977925caf593400d173"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

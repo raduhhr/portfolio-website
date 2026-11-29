@@ -1,0 +1,25 @@
+---
+import { webdevHome, type WebdevLang } from "../../data/webdevCopy";
+
+interface Props {
+  lang?: WebdevLang;
+}
+
+const { lang = "ro" } = Astro.props as Props;
+const about = webdevHome.about;
+---
+
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <h2>{about.title[lang]}</h2>
+    <div class="about-copy">
+      <p>{about.p1[lang]}</p>
+      <p>{about.p2[lang]}</p>
+      <div class="about-links">
+        <a class="text-link" href="https://raduhhr.xyz/devops/" target="_blank" rel="noopener">{about.devops[lang]}</a>
+        <a class="text-link" href="https://github.com/raduhhr" target="_blank" rel="noopener">GitHub</a>
+        <a class="text-link" href="https://www.linkedin.com/in/radu-circei/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>

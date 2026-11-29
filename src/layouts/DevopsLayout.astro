@@ -1,0 +1,181 @@
+---
+import "../styles/devops.css";
+import { personSchema, siteMetadata, socialPreview } from "../data/seo";
+import { htmlSignature } from "../lib/htmlSignature";
+import { devopsCopy, devopsPaths, type DevopsLang } from "../data/devopsCopy";
+
+interface Props {
+  title: string;
+  description: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  lang?: DevopsLang;
+}
+
+const {
+  title,
+  description,
+  ogTitle = title,
+  ogDescription = description,
+  lang = "en"
+} = Astro.props as Props;
+
+const baseUrl = Astro.site ?? new URL(siteMetadata.siteUrl);
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+const socialImageUrl = new URL(socialPreview.devopsImage, baseUrl).toString();
+const socialImageAlt = devopsCopy.meta.socialImageAlt[lang];
+const enUrl = new URL(devopsPaths.en, baseUrl).toString();
+const roUrl = new URL(devopsPaths.ro, baseUrl).toString();
+const locale = lang === "ro" ? "ro_RO" : siteMetadata.locale;
+const alternateLocale = lang === "ro" ? siteMetadata.locale : "ro_RO";
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteMetadata.siteUrl}/#website`,
+      name: siteMetadata.name,
+      url: `${siteMetadata.siteUrl}/`
+    },
+    personSchema,
+    {
+      "@type": "ProfilePage",
+      name: ogTitle,
+      url: canonicalUrl,
+      description,
+      inLanguage: lang,
+      isPartOf: {
+        "@id": `${siteMetadata.siteUrl}/#website`
+      },
+      mainEntity: {
+        "@id": `${siteMetadata.siteUrl}/#person`
+      },
+      image: socialImageUrl,
+      thumbnailUrl: socialImageUrl,
+      primaryImageOfPage: socialImageUrl
+    }
+  ]
+};
+---
+
+<!DOCTYPE html>
+<html lang={lang}>
+  <Fragment set:html={htmlSignature} />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteMetadata.author} />
+    <meta name="application-name" content={siteMetadata.name} />
+    <meta name="apple-mobile-web-app-title" content={siteMetadata.name} />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101217" />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="ro" href={roUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="manifest" href="/rc.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/rc-icon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/rc-icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/rc-icon-192.png" />
+    <link rel="apple-touch-icon" href="/rc-icon-180.png" />
+    <link rel="image_src" href={socialImageUrl} />
+    <meta name="thumbnail" content={socialImageUrl} />
+    <meta itemprop="image" content={socialImageUrl} />
+    {siteMetadata.sameAs.map((profileUrl) => <link rel="me" href={profileUrl} />)}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteMetadata.name} />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:locale:alternate" content={alternateLocale} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:url" content={socialImageUrl} />
+    <meta property="og:image:secure_url" content={socialImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(socialPreview.width)} />
+    <meta property="og:image:height" content={String(socialPreview.height)} />
+    <meta property="og:image:alt" content={socialImageAlt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:src" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      fetchpriority="high"
+    />
+
+    <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script is:inline>
+      (() => {
+        const html = document.documentElement;
+        const storageKey = "portfolio-theme-mode";
+        let mode = "light";
+
+        try {
+          const stored = window.localStorage.getItem(storageKey);
+
+          if (stored === "light" || stored === "dark") {
+            mode = stored;
+          }
+        } catch {}
+
+        html.setAttribute("data-theme", mode);
+        html.setAttribute("data-theme-mode", mode);
+      })();
+    </script>
+    <script is:inline>
+      // A refresh starts at the top, so a section hash left by the nav cannot jump the page.
+      // This runs in the head because browsers restore scroll while the body is parsing.
+      if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+        history.scrollRestoration = "manual";
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+        window.addEventListener("load", () => window.scrollTo({ top: 0, behavior: "instant" }));
+        window.addEventListener("pagehide", () => { history.scrollRestoration = "auto"; });
+      }
+    </script>
+  </head>
+
+  <body>
+    <a href="#main" class="skip-link">{devopsCopy.meta.skip[lang]}</a>
+    <slot />
+    <script src="../scripts/devops/devops.js"></script>
+    <script is:inline>
+      window.addEventListener("load", () => {
+        if (!location.hash) return;
+
+        let id;
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch {
+          return;
+        }
+
+        const target = document.getElementById(id);
+        if (!target) return;
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            target.scrollIntoView({ block: "start", behavior: "instant" });
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
